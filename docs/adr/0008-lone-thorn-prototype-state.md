@@ -35,10 +35,13 @@ registration, Harmony or new build dependency is introduced.
 Successful excavation also saves one hidden refill count and a due tick one
 quadrum ahead. The saved count prevents reloads or blocked placement from
 rolling again. At delivery, verify the same map and tree ID and reuse
-single-stack placement. A zero result, missing tree or completed delivery
+single-stack placement. A missing tree or completed delivery
 clears the due tick. A blocked drop retries hourly while the tree survives.
 Saves that already recovered the tin before the refill change have no due
-tick and stay resolved. Saves still awaiting excavation can earn the refill.
+tick and stay resolved. A saved roll below two with a pending due tick
+upgrades to two medicine on load. Previously resolved deliveries stay
+resolved and amounts of two or more keep their saved count. Saves still
+awaiting excavation can earn the refill.
 
 The inspect title uses a runtime-only `ThingComp.TransformLabel` on the
 encounter tree. The verified game build reads transforms from the instance

@@ -28,10 +28,10 @@ archive entry can locate the surviving tree and the job remains in its
 right-click menu.
 
 After excavation, roll once for a delivery due a quadrum (15 days) later.
-The odds for zero through four medicine are 40%, 30%, 18%, 9% and 3%.
+The odds for two through four medicine are 60%, 30% and 10%.
 The rolled amount turns up by the roots if the original tree remains
-standing. A zero roll, loss of that tree or loss of the map ends the delivery
-quietly. The expected return is 1.05 extra medicine. Compare this with the
+standing. Loss of that tree or loss of the map ends the delivery quietly.
+The expected return is 2.5 extra medicine. Compare this with the
 value of clearing the tile after excavation. The peg hints at checking the
 roots once more after 15 days and leaves the second tin’s origin unresolved.
 
@@ -86,7 +86,8 @@ after dismissing the letter. Time a continuous excavation and test interrupted
 work, duplicate orders, fire or destruction, and saves before discovery,
 during work and after payout. Load an existing early save and check no
 retroactivity. Check logs and released content with Core and supported DLC.
-Verify the refill distribution, the saved due time and outcome, zero and
-nonzero deliveries, loss of the tree, and retry when placement is blocked.
+Verify the refill distribution, the saved due time and outcome, delivery,
+loss of the tree, and retry when placement is blocked. Verify that pending
+rolls below two from the earlier prototype migrate to two medicine.
 Record a real construction comparison and Patrick's player-facing review
 before any inclusion decision.

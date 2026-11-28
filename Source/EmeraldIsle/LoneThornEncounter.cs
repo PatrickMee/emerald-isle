@@ -72,6 +72,10 @@ namespace EmeraldIsle
 
         public override void LoadedGame()
         {
+            // Earlier prototypes could save a smaller roll for a pending delivery.
+            if (phase == Phase.Recovered && refillDueTick > 0 && refillCount < 2)
+                refillCount = 2;
+
             if (phase != Phase.Discovered && phase != Phase.Recovered)
                 return;
 
@@ -148,17 +152,15 @@ namespace EmeraldIsle
 
         private static int RefillCountForRoll(int roll)
         {
-            if (roll < 40) return 0;
-            if (roll < 70) return 1;
-            if (roll < 88) return 2;
-            if (roll < 97) return 3;
+            if (roll < 60) return 2;
+            if (roll < 90) return 3;
             return 4;
         }
 
         private void DeliverRefill(int now)
         {
             Map map = OriginalMap();
-            if (refillCount == 0 || map == null || !IsOriginalTree(siteCell.GetPlant(map)))
+            if (map == null || !IsOriginalTree(siteCell.GetPlant(map)))
             {
                 refillDueTick = 0;
                 return;
