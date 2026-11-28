@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -67,6 +68,17 @@ namespace EmeraldIsle
             Scribe_Values.Look(ref workDone, "workDone");
             Scribe_Values.Look(ref refillDueTick, "refillDueTick");
             Scribe_Values.Look(ref refillCount, "refillCount");
+        }
+
+        public override void LoadedGame()
+        {
+            if (phase != Phase.Discovered && phase != Phase.Recovered)
+                return;
+
+            Map map = OriginalMap();
+            Plant tree = map == null ? null : siteCell.GetPlant(map);
+            if (IsOriginalTree(tree))
+                ThornLabel.Attach(tree, this);
         }
 
         public override void GameComponentTick()
@@ -221,6 +233,7 @@ namespace EmeraldIsle
                     "EI_LoneThorn_Discovery".Translate(tree.Label), LetterDefOf.NeutralEvent, tree);
                 Find.LetterStack.ReceiveLetter(letter);
                 Find.Archive.Pin(letter);
+                ThornLabel.Attach(tree, this);
                 return;
             }
         }
@@ -235,6 +248,48 @@ namespace EmeraldIsle
             }
 
             return true;
+        }
+
+        private sealed class ThornLabel : ThingComp
+        {
+            private static readonly FieldInfo CompsField = typeof(ThingWithComps)
+                .GetField("comps", BindingFlags.Instance | BindingFlags.NonPublic);
+            private static readonly CompProperties Properties = new CompProperties(typeof(ThornLabel));
+            private readonly LoneThornEncounter encounter;
+
+            private ThornLabel(LoneThornEncounter encounter)
+            {
+                this.encounter = encounter;
+            }
+
+            internal static void Attach(Plant tree, LoneThornEncounter encounter)
+            {
+                if (CompsField?.FieldType != typeof(List<ThingComp>))
+                    return;
+
+                // AllComps returns a shared empty list for ordinary Core trees.
+                // Give only the discovered tree its own list before adding the label.
+                var comps = (List<ThingComp>)CompsField.GetValue(tree);
+                if (comps == null)
+                {
+                    comps = new List<ThingComp>();
+                    CompsField.SetValue(tree, comps);
+                }
+                if (comps.Any(comp => comp is ThornLabel))
+                    return;
+
+                var label = new ThornLabel(encounter) { parent = tree };
+                label.Initialize(Properties);
+                comps.Add(label);
+            }
+
+            public override string TransformLabel(string label)
+            {
+                return (encounter.phase == Phase.Discovered || encounter.phase == Phase.Recovered) &&
+                    encounter.IsOriginalTree(parent)
+                    ? "EI_LoneThorn_TreeLabel".Translate(label).ToString()
+                    : label;
+            }
         }
     }
 }

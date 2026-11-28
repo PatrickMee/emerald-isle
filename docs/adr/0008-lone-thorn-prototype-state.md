@@ -40,6 +40,15 @@ clears the due tick. A blocked drop retries hourly while the tree survives.
 Saves that already recovered the tin before the refill change have no due
 tick and stay resolved. Saves still awaiting excavation can earn the refill.
 
+The inspect title uses a runtime-only `ThingComp.TransformLabel` on the
+encounter tree. The verified game build reads transforms from the instance
+comp list and exposes no public way to add a comp at runtime. A guarded
+reflection binding to that list creates or extends it only on the original
+tree. The shared empty list and plant definitions stay intact. Native loading
+rebuilds comps from definitions. The existing game component attaches the
+label again from the saved identity in `LoadedGame`, with no extra save field.
+Reverify the binding and inspect title when the supported game build changes.
+
 Prototype saves are disposable (S0). Roll back by running the released
 package with a pre-prototype save. Removing the prototype from its own saves
 may leave missing component or job references and carries no survival claim.

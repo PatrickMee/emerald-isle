@@ -53,7 +53,8 @@ is no match. Reference the chosen plant by its map, position and Thing ID.
 
 Core provides the map, plant, wood, medicine, letters, cursor menu, jobs and
 reservations. The existing Emerald Isle assembly supplies the one-off trigger
-and job. The prototype uses the tree's native name and assets. Consequences
+and job. The discovered tree is labeled “Lone Thorn” with its native species
+in parentheses. It uses its native assets. Consequences
 are labor, supplies and a record in the letter archive. Base-game systems
 still apply. Core is sufficient with any DLC disabled. DLC adds no behavior
 to the encounter. See the ADR for load and rollback semantics.

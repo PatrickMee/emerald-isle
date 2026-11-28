@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- The Lone Thorn is the local name for the site. The tree keeps its species label. -->
+  <!-- {0} is the vanilla label of the particular tree found by the surveyors. -->
+  <EI_LoneThorn_TreeLabel>Lone Thorn ({0})</EI_LoneThorn_TreeLabel>
   <EI_LoneThorn_Title>The Lone Thorn</EI_LoneThorn_Title>
   <EI_LoneThorn_Discovery>An old survey sketch runs a straight line through this {0}. Someone pencilled in a detour and wrote “Lone Thorn” in the margin. A different hand added, “The old hands say it has company after dark.”
 
