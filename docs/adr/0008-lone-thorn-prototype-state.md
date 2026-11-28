@@ -1,0 +1,39 @@
+# ADR 0008 The Lone Thorn prototype save state
+
+- **Status** Proposed for maintainer review
+- **Date** 2026-11-27
+- **Decision owner** Patrick Mee
+- **Scope** [Local prototype specification](../specifications/lone-thorn.md)
+
+Native incidents and quest parts can present a letter, but XML has no verified
+way to enroll only newly started runs, reserve and persist work on an existing
+ordinary tree, and pay exactly once after native interruptions. Def changes to
+every tree would broaden the save and compatibility surface. Use a single
+native GameComponent, one right-click provider and one job driver in the
+existing assembly. Keep the JobDef and text declarative.
+
+The installed 1.6.4871 Mac DLL matches ADR 0007's pinned SHA-256. Its
+`Game.InitNewGame` makes the original map current and calls
+`GameComponentUtility.StartedNewGame` after scenario startup. `Game.LoadGame`
+fills missing components and calls `LoadedGame` instead. The component only
+enrolls from `StartedNewGame`. A missing component or state in an older save
+defaults to ineligible. Native queue and job serialization continue to own
+pawn targets and toil state.
+
+The component stores an encounter phase, original map numeric ID, a cell
+(arrival spot until discovery, then tree position), selected Thing ID and
+earned work. Phase is persisted as a named enum. These primitive fields avoid
+keeping cross-references to deleted maps or plants. Terminal phases do not
+schedule searches or attempt again. While active, the component checks for
+target loss hourly and the job validates immediately. Native reservations
+serialize access during travel and work. The game thread validates the target
+again and performs a direct single-stack placement on an empty nearby cell
+before marking the encounter recovered. If placement is blocked, work stays
+earned and the player can retry while the tree survives. No global tree
+registration, Harmony or new build dependency is introduced.
+
+Prototype saves are disposable (S0). Roll back by running the released
+package with a pre-prototype save. Removing the prototype from its own saves
+may leave missing component or job references and carries no survival claim.
+Review the schema, native job and letter behavior, original-map identity,
+placement failures and reload evidence before accepting durable contracts.
