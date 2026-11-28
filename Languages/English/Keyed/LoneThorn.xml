@@ -2,26 +2,26 @@
 <LanguageData>
   <!-- The Lone Thorn is the local name for the site. The tree keeps its species label. -->
   <EI_LoneThorn_Title>The Lone Thorn</EI_LoneThorn_Title>
-  <EI_LoneThorn_Discovery>An old survey sketch runs a straight line through this {0}. Someone pencilled in a detour. Between the roots, beside a rusted survey peg, you can see the lid of a sealed medical tin.
+  <EI_LoneThorn_Discovery>An old survey sketch runs a straight line through this {0}. Someone pencilled in a detour. Between the roots, beside a rusted survey peg, you can see the corner of a sealed tin.
 
-Select a colonist and right-click the tree to excavate. About six hours of work will recover four medicine and whatever the roots are hiding. The tree will still be there if you want to cut it later.
+Select a colonist and right-click the tree to excavate. It’ll take about six hours of work to dig it out without damaging it. You can still cut the tree later.
 
-Cut it now for the usual wood and a clear tile, and the roots will come up through the tin and the ground around it. You'll lose the medicine and any evidence buried there.
+Cut the tree now for the usual wood and a clear tile. Cutting it first will crush whatever’s buried there.
 
 You can leave it for later. As long as the tree survives, you can find it again from this letter in the archive.</EI_LoneThorn_Discovery>
   <EI_LoneThorn_Excavate>Excavate at the Lone Thorn (~6 work hours)</EI_LoneThorn_Excavate>
   <EI_LoneThorn_NoPath>Cannot excavate at the Lone Thorn (no path)</EI_LoneThorn_NoPath>
   <EI_LoneThorn_Reserved>Cannot excavate at the Lone Thorn (tree reserved)</EI_LoneThorn_Reserved>
-  <EI_LoneThorn_Lost>The Lone Thorn is gone. The medicine and anything else buried at its roots are lost.</EI_LoneThorn_Lost>
-  <EI_LoneThorn_NoRoom>Clear some space beside the Lone Thorn for the medicine, then try excavating again. Your work is saved.</EI_LoneThorn_NoRoom>
+  <EI_LoneThorn_Lost>The Lone Thorn is gone. Whatever was buried at its roots is lost.</EI_LoneThorn_Lost>
+  <EI_LoneThorn_NoRoom>Clear some space beside the Lone Thorn for the tin, then try excavating again. Your work is saved.</EI_LoneThorn_NoRoom>
   <EI_LoneThorn_ClueTitle>The second survey peg</EI_LoneThorn_ClueTitle>
   <EI_LoneThorn_Clue>The tin held four usable medicine. Beneath it was a second survey peg with three dates scratched into its shaft, each in a different hand.
 
 “7 Aprimay 5481. Detour cleared.”
 “3 Jugust 5490. Detour marked again.”
-“11 Septober 5498. Detour still clear. Next crew: leave what medicine you can spare at the roots.”
+“11 Septober 5498. Detour still clear. Check beneath the roots next quadrum.”
 
-The tree stands where the straight line crosses the sketch. If it is still standing in one quadrum (15 days), a passing crew may leave up to four medicine. They may have nothing to spare.</EI_LoneThorn_Clue>
+The tree stands where the straight line crosses the sketch. If it is still standing in one quadrum (15 days), it may be worth checking the roots once more.</EI_LoneThorn_Clue>
   <EI_LoneThorn_RefillTitle>A tin at the Lone Thorn</EI_LoneThorn_RefillTitle>
-  <EI_LoneThorn_Refill>A passing survey crew left a tin at the roots of the Lone Thorn. It contains {0} medicine.</EI_LoneThorn_Refill>
+  <EI_LoneThorn_Refill>A second tin has turned up at the roots of the Lone Thorn. It contains {0} medicine.</EI_LoneThorn_Refill>
 </LanguageData>

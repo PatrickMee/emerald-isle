@@ -8,9 +8,10 @@
 ## Player value and scope
 
 A survey sketch marks a straight route through an ordinary tree. Its crews kept
-taking the long way around. A medical tin and a second survey peg tell the
-colony what the crews did and leave the reason open. The last entry identifies
-the tree as a supply drop for later crews. Local work and settlement choices
+taking the long way around. A sealed tin and a second survey peg tell the
+colony what the crews did and leave the reason open. The first letter gives
+the work cost and the consequence of cutting, and the player learns what is
+in the tin after excavation. Local work and settlement choices
 fit Living Culture. The unresolved folklore is a small, independently
 useful thematic seed under Design Bible section 15. This review covers one
 encounter on the original map in a new run.
@@ -28,11 +29,11 @@ right-click menu.
 
 After excavation, roll once for a delivery due a quadrum (15 days) later.
 The odds for zero through four medicine are 40%, 30%, 18%, 9% and 3%.
-The crew leaves the rolled amount by the roots if the original tree remains
+The rolled amount turns up by the roots if the original tree remains
 standing. A zero roll, loss of that tree or loss of the map ends the delivery
 quietly. The expected return is 1.05 extra medicine. Compare this with the
-value of clearing the tile after excavation. The peg describes the possible
-delivery before the player decides whether to keep the tree.
+value of clearing the tile after excavation. The peg hints at checking the
+roots once more after 15 days and leaves the second tin’s origin unresolved.
 
 Compare with Core's ordinary cut job and building clearance. A colony that
 can spare six pawn-hours can usually dig and then cut. Playtest whether a real
