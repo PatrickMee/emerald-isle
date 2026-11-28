@@ -39,6 +39,8 @@ namespace EmeraldIsle
         private IntVec3 siteCell = IntVec3.Invalid;
         private int treeId = -1;
         private int workDone;
+        private int refillDueTick;
+        private int refillCount;
 
         public LoneThornEncounter(Game game)
         {
@@ -63,14 +65,17 @@ namespace EmeraldIsle
             Scribe_Values.Look(ref siteCell, "siteCell", IntVec3.Invalid);
             Scribe_Values.Look(ref treeId, "treeId", -1);
             Scribe_Values.Look(ref workDone, "workDone");
+            Scribe_Values.Look(ref refillDueTick, "refillDueTick");
+            Scribe_Values.Look(ref refillCount, "refillCount");
         }
 
         public override void GameComponentTick()
         {
-            if (phase == Phase.Waiting && game.tickManager.TicksGame >= DiscoveryTick)
+            int now = game.tickManager.TicksGame;
+            if (phase == Phase.Waiting && now >= DiscoveryTick)
                 Discover();
 
-            if (phase == Phase.Discovered && game.tickManager.TicksGame % GenDate.TicksPerHour == 0)
+            if (phase == Phase.Discovered && now % GenDate.TicksPerHour == 0)
             {
                 Map map = OriginalMap();
                 if (map == null || !IsActiveTarget(siteCell.GetPlant(map)))
@@ -79,11 +84,19 @@ namespace EmeraldIsle
                     Messages.Message("EI_LoneThorn_Lost".Translate(), MessageTypeDefOf.NeutralEvent, false);
                 }
             }
+
+            if (phase == Phase.Recovered && refillDueTick > 0 && now >= refillDueTick)
+                DeliverRefill(now);
         }
 
         internal bool IsActiveTarget(Thing target)
         {
-            return phase == Phase.Discovered && target is Plant && target.Spawned &&
+            return phase == Phase.Discovered && IsOriginalTree(target);
+        }
+
+        private bool IsOriginalTree(Thing target)
+        {
+            return target is Plant && target.Spawned &&
                 target.thingIDNumber == treeId && target.Map.uniqueID == originalMapId &&
                 target.Position == siteCell;
         }
@@ -107,29 +120,68 @@ namespace EmeraldIsle
             if (!IsActiveTarget(tree) || pawn.Map != tree.Map || workDone < WorkRequired)
                 return false;
 
-            Map map = tree.Map;
+            if (!TryPlaceMedicine(tree.Map, pawn.Position, MedicineCount, out Thing placed))
+            {
+                Messages.Message("EI_LoneThorn_NoRoom".Translate(), tree, MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+
+            phase = Phase.Recovered;
+            refillCount = RefillCountForRoll(Rand.Range(0, 100));
+            refillDueTick = game.tickManager.TicksGame + GenDate.TicksPerQuadrum;
+            Find.LetterStack.ReceiveLetter("EI_LoneThorn_ClueTitle".Translate(),
+                "EI_LoneThorn_Clue".Translate(), LetterDefOf.PositiveEvent, placed);
+            return true;
+        }
+
+        private static int RefillCountForRoll(int roll)
+        {
+            if (roll < 40) return 0;
+            if (roll < 70) return 1;
+            if (roll < 88) return 2;
+            if (roll < 97) return 3;
+            return 4;
+        }
+
+        private void DeliverRefill(int now)
+        {
+            Map map = OriginalMap();
+            if (refillCount == 0 || map == null || !IsOriginalTree(siteCell.GetPlant(map)))
+            {
+                refillDueTick = 0;
+                return;
+            }
+
+            if (!TryPlaceMedicine(map, siteCell, refillCount, out Thing placed))
+            {
+                refillDueTick = now + GenDate.TicksPerHour;
+                return;
+            }
+
+            refillDueTick = 0;
+            Find.LetterStack.ReceiveLetter("EI_LoneThorn_RefillTitle".Translate(),
+                "EI_LoneThorn_Refill".Translate(refillCount), LetterDefOf.PositiveEvent, placed);
+        }
+
+        private static bool TryPlaceMedicine(Map map, IntVec3 center, int count, out Thing placed)
+        {
             // Place a single whole stack on an empty cell, so placement never
             // credits partial merges or replaces an existing item.
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(pawn.Position, 2f, true))
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(center, 2f, true))
             {
                 if (!cell.InBounds(map) || !cell.Standable(map) || cell.Fogged(map) ||
                     cell.GetFirstItem(map) != null || cell.GetMaxItemsAllowedInCell(map) < 1)
                     continue;
 
                 Thing medicine = ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);
-                medicine.stackCount = MedicineCount;
-                if (GenPlace.TryPlaceThing(medicine, cell, map, ThingPlaceMode.Direct, out Thing placed))
-                {
-                    phase = Phase.Recovered;
-                    Find.LetterStack.ReceiveLetter("EI_LoneThorn_ClueTitle".Translate(),
-                        "EI_LoneThorn_Clue".Translate(), LetterDefOf.PositiveEvent, placed);
+                medicine.stackCount = count;
+                if (GenPlace.TryPlaceThing(medicine, cell, map, ThingPlaceMode.Direct, out placed))
                     return true;
-                }
 
                 medicine.Destroy();
             }
 
-            Messages.Message("EI_LoneThorn_NoRoom".Translate(), tree, MessageTypeDefOf.RejectInput, false);
+            placed = null;
             return false;
         }
 

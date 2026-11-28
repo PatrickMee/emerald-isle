@@ -9,8 +9,9 @@
 
 A survey sketch marks a straight route through an ordinary tree. Its crews kept
 taking the long way around. A medical tin and a second survey peg tell the
-colony what the crews did and leave the reason open. Local work and settlement
-choices fit Living Culture. The unresolved folklore is a small, independently
+colony what the crews did and leave the reason open. The last entry identifies
+the tree as a supply drop for later crews. Local work and settlement choices
+fit Living Culture. The unresolved folklore is a small, independently
 useful thematic seed under Design Bible section 15. This review covers one
 encounter on the original map in a new run.
 
@@ -24,6 +25,14 @@ wood and forfeits both discoveries, as does the tree's destruction or loss of
 the original map. Players can come back any time. The automatically pinned
 archive entry can locate the surviving tree and the job remains in its
 right-click menu.
+
+After excavation, roll once for a delivery due a quadrum (15 days) later.
+The odds for zero through four medicine are 40%, 30%, 18%, 9% and 3%.
+The crew leaves the rolled amount by the roots if the original tree remains
+standing. A zero roll, loss of that tree or loss of the map ends the delivery
+quietly. The expected return is 1.05 extra medicine. Compare this with the
+value of clearing the tile after excavation. The peg describes the possible
+delivery before the player decides whether to keep the tree.
 
 Compare with Core's ordinary cut job and building clearance. A colony that
 can spare six pawn-hours can usually dig and then cut. Playtest whether a real
@@ -72,5 +81,7 @@ after dismissing the letter. Time a continuous excavation and test interrupted
 work, duplicate orders, fire or destruction, and saves before discovery,
 during work and after payout. Load an existing early save and check no
 retroactivity. Check logs and released content with Core and supported DLC.
+Verify the refill distribution, the saved due time and outcome, zero and
+nonzero deliveries, loss of the tree, and retry when placement is blocked.
 Record a real construction comparison and Patrick's player-facing review
 before any inclusion decision.

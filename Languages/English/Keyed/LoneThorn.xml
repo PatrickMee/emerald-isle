@@ -19,7 +19,9 @@ You can leave it for later. As long as the tree survives, you can find it again 
 
 “7 Aprimay 5481. Detour cleared.”
 “3 Jugust 5490. Detour marked again.”
-“11 Septober 5498. Detour still clear.”
+“11 Septober 5498. Detour still clear. Next crew: leave what medicine you can spare at the roots.”
 
-The tree stands where the straight line crosses the sketch.</EI_LoneThorn_Clue>
+The tree stands where the straight line crosses the sketch. If it is still standing in one quadrum (15 days), a passing crew may leave up to four medicine. They may have nothing to spare.</EI_LoneThorn_Clue>
+  <EI_LoneThorn_RefillTitle>A tin at the Lone Thorn</EI_LoneThorn_RefillTitle>
+  <EI_LoneThorn_Refill>A passing survey crew left a tin at the roots of the Lone Thorn. It contains {0} medicine.</EI_LoneThorn_Refill>
 </LanguageData>

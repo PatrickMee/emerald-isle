@@ -32,6 +32,14 @@ before marking the encounter recovered. If placement is blocked, work stays
 earned and the player can retry while the tree survives. No global tree
 registration, Harmony or new build dependency is introduced.
 
+Successful excavation also saves one hidden refill count and a due tick one
+quadrum ahead. The saved count prevents reloads or blocked placement from
+rolling again. At delivery, verify the same map and tree ID and reuse
+single-stack placement. A zero result, missing tree or completed delivery
+clears the due tick. A blocked drop retries hourly while the tree survives.
+Saves that already recovered the tin before the refill change have no due
+tick and stay resolved. Saves still awaiting excavation can earn the refill.
+
 Prototype saves are disposable (S0). Roll back by running the released
 package with a pre-prototype save. Removing the prototype from its own saves
 may leave missing component or job references and carries no survival claim.
