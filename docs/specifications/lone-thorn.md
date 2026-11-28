@@ -70,9 +70,12 @@ to the encounter. See the ADR for load and rollback semantics.
   open. [National Museum of Ireland, p. 1](https://www.museum.ie/getmedia/6044d82b-1b27-4475-ae45-aec38747c0eb/Hawthorn-Information-Sheet.pdf)
 
 The first route, continued detour, dates, medical tin and survey pegs are
-original RimWorld fiction. “The Lone Thorn” is a local story title. The tree
-retains its Core species and there is no supernatural consequence. Runtime
-content uses original writing and no source assets.
+original RimWorld fiction. The surveyors’ marginal note adapts the belief
+that a solitary tree may have unseen company into a local superstition.
+The foreman’s detour and the second tin leave room for ordinary explanations.
+“The Lone Thorn” is the surveyors’ nickname. The tree retains its Core species
+and there is no supernatural consequence. Runtime content uses original writing
+and no source assets.
 
 ## Review evidence to collect
 

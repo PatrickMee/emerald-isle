@@ -2,7 +2,9 @@
 <LanguageData>
   <!-- The Lone Thorn is the local name for the site. The tree keeps its species label. -->
   <EI_LoneThorn_Title>The Lone Thorn</EI_LoneThorn_Title>
-  <EI_LoneThorn_Discovery>An old survey sketch runs a straight line through this {0}. Someone pencilled in a detour. Between the roots, beside a rusted survey peg, you can see the corner of a sealed tin.
+  <EI_LoneThorn_Discovery>An old survey sketch runs a straight line through this {0}. Someone pencilled in a detour and wrote “Lone Thorn” in the margin. A different hand added, “The old hands say it has company after dark.”
+
+Between the roots, beside a rusted survey peg, you can see the corner of a sealed tin.
 
 Select a colonist and right-click the tree to excavate. It’ll take about six hours of work to dig it out without damaging it. You can still cut the tree later.
 
@@ -18,10 +20,10 @@ You can leave it for later. As long as the tree survives, you can find it again 
   <EI_LoneThorn_Clue>The tin held four usable medicine. Beneath it was a second survey peg with three dates scratched into its shaft, each in a different hand.
 
 “7 Aprimay 5481. Detour cleared.”
-“3 Jugust 5490. Detour marked again.”
+“3 Jugust 5490. Detour marked again. New foreman asked why. Took the long way too.”
 “11 Septober 5498. Detour still clear. Check beneath the roots next quadrum.”
 
 The tree stands where the straight line crosses the sketch. If it is still standing in one quadrum (15 days), it may be worth checking the roots once more.</EI_LoneThorn_Clue>
   <EI_LoneThorn_RefillTitle>A tin at the Lone Thorn</EI_LoneThorn_RefillTitle>
-  <EI_LoneThorn_Refill>A second tin has turned up at the roots of the Lone Thorn. It contains {0} medicine.</EI_LoneThorn_Refill>
+  <EI_LoneThorn_Refill>A second tin has turned up at the roots of the Lone Thorn. The soil around it looks undisturbed. It contains {0} medicine.</EI_LoneThorn_Refill>
 </LanguageData>
