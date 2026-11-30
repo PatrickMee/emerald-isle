@@ -49,11 +49,11 @@ the low-risk English framing and practical runtime-art treatment as an Irish
 citizen with lived cultural familiarity; this approval does not claim
 Irish-language or specialist archaeological authority.
 
-## v1.0.0 submission for review
+## v1.0.0 (reviewed)
 
 | Item | Feature | Player-facing? | Sensitivity notes | Review status |
 |---|---|---|---|---|
-| The Lone Thorn letters and survey pegs | [The Lone Thorn](../specifications/lone-thorn.md) | Yes | Transforms one County Mayo story about a solitary whitethorn into original RimWorld survey fiction. The nickname retains the native species name. A marginal note about unseen company is in-world superstition. The mechanics add no supernatural effect or Irish-language UI. | Qualified review pending |
+| The Lone Thorn letters and survey pegs | [The Lone Thorn](../specifications/lone-thorn.md) | Yes | Transforms one County Mayo story about a solitary whitethorn into original RimWorld survey fiction. The nickname retains the native species name. A marginal note about unseen company is in-world superstition. The mechanics add no supernatural effect or Irish-language UI. | Approved 2026-11-29 |
 
 ## Review Log
 
@@ -62,3 +62,4 @@ Irish-language or specialist archaeological authority.
 | v0.1.0 | Patrick Mee | Irish citizen with lived cultural familiarity; review scope limited to low-risk player-facing English and general cultural framing, not Irish-language translation or specialist archaeological validation | 2026-07-12 | Pass — all five Version 0.1 entries approved; no Irish-language content present |
 | v0.2.0 | Patrick Mee | Irish citizen with lived cultural familiarity; review scope limited to FS-006/FS-007 low-risk English names, descriptions, gameplay framing, and runtime art, not Irish-language translation or specialist archaeological validation | 2026-07-13 | Pass - FS-006 and FS-007 approved; no Irish-language content present |
 | v0.3.0 | Patrick Mee | Irish citizen with lived cultural familiarity; review scope limited to FS-008's low-risk English name, description, gameplay framing, and practical runtime art, not Irish-language translation or specialist archaeological validation | 2026-07-18 | Pass — FS-008 approved; no Irish-language content present |
+| v1.0.0 | Patrick Mee | Irish citizen with lived cultural familiarity. Review covers the low-risk English wording and general cultural framing. | 2026-11-29 | Pass for The Lone Thorn’s County Mayo folklore adaptation. No Irish-language translation or specialist archaeological validation was part of this review. [Release PR #54](https://github.com/PatrickMee/emerald-isle/pull/54) |

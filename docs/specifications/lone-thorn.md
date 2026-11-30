@@ -1,9 +1,9 @@
 # The Lone Thorn
 
-- **Status** Proposed for v1.0.0. Save-contract and release review pending.
+- **Status** Approved scope for v1.0.0. See [implementation PR #53](https://github.com/PatrickMee/emerald-isle/pull/53) for evidence.
 - **Risk** High-Risk (C# and persisted state)
 - **Authority** Patrick authorized the final refill, inspect label and mystery copy on 2026-11-28 and asked that the prototype be pushed. On 2026-11-27 he closed feature work and requested v1.0 packaging. The candidate scope is the released v0.8.0 holding content plus the final encounter described here.
-- **Architecture** [Proposed ADR 0008](../adr/0008-lone-thorn-prototype-state.md)
+- **Architecture** [ADR 0008](../adr/0008-lone-thorn-prototype-state.md)
 
 ## Player value and scope
 
