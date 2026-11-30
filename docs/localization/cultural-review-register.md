@@ -49,6 +49,12 @@ the low-risk English framing and practical runtime-art treatment as an Irish
 citizen with lived cultural familiarity; this approval does not claim
 Irish-language or specialist archaeological authority.
 
+## v1.0.0 submission for review
+
+| Item | Feature | Player-facing? | Sensitivity notes | Review status |
+|---|---|---|---|---|
+| The Lone Thorn letters and survey pegs | [The Lone Thorn](../specifications/lone-thorn.md) | Yes | Transforms one County Mayo story about a solitary whitethorn into original RimWorld survey fiction. The nickname retains the native species name. A marginal note about unseen company is in-world superstition. The mechanics add no supernatural effect or Irish-language UI. | Qualified review pending |
+
 ## Review Log
 
 | Release | Reviewer | Qualification basis | Date | Outcome |
