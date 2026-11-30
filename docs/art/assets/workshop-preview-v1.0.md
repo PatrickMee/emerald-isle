@@ -1,7 +1,7 @@
 # Emerald Isle 1.0 Workshop preview
 
 - **Review owner** Patrick Mee
-- **Disposition** Candidate for visual review
+- **Disposition** Exact cover approved by Patrick Mee on 2026-11-29 in [release PR #54](https://github.com/PatrickMee/emerald-isle/pull/54)
 - **Export** `About/Preview.png`, indexed PNG, 1280 × 720, 756,393 bytes
 - **SHA-256** `08d55da2e4f9ed7427df6b788fa522e2e2e19f9d8c1faa95d2c5738ea4afdf74`
 

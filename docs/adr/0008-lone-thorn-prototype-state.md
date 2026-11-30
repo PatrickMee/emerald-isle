@@ -1,6 +1,6 @@
 # ADR 0008 The Lone Thorn save contract
 
-- **Status** Proposed for maintainer review
+- **Status** Accepted by Patrick Mee on 2026-11-29
 - **Date** 2026-11-27
 - **Decision owner** Patrick Mee
 - **Scope** [The Lone Thorn specification](../specifications/lone-thorn.md)
@@ -52,7 +52,7 @@ rebuilds comps from definitions. The existing game component attaches the
 label again from the saved identity in `LoadedGame`, with no extra save field.
 Reverify the binding and inspect title when the supported game build changes.
 
-## Proposed v1.0.0 compatibility commitment
+## v1.0.0 compatibility commitment
 
 Use S2 for forward upgrade from v0.8.0. Older saves without the component
 default to ineligible, even before day seven. Preserve existing v0.8.0 Defs
@@ -81,5 +81,5 @@ and, once due, searches a two-cell placement radius, with hourly retries.
 Terminal states perform only constant-time phase checks. These are code
 bounds. They do not represent frame-time measurements.
 
-Maintainer acceptance of these durable names, defaults and rollback
-boundaries is still required.
+Patrick Mee accepted this save contract and its forward-upgrade boundary in
+the 2026-11-29 release review. [Release PR #54](https://github.com/PatrickMee/emerald-isle/pull/54)

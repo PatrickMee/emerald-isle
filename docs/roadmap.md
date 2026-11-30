@@ -78,9 +78,9 @@ premature abstractions.
 
 ## Version 0.5: Living Culture
 
-**Status:** Active. Published slices are recorded by immutable GitHub releases and
-their linked feature records. No remaining candidate is authorized until the
-maintainer approves one feature record.
+**Status:** Milestone closed by the approved transition to Version 1.0.
+Published slices are recorded by immutable GitHub releases and their linked
+feature records.
 
 **Vision:** The colony experiences a connected culture rather than isolated themed
 items, and that culture begins to persist beyond the earliest settlement phase.
@@ -103,6 +103,12 @@ flattening, compatibility matrix growth.
 **Dependencies:** Stable 0.1 pipeline, player telemetry/feedback, art and review capacity.
 
 ## Version 1.0: Emerald Isle
+
+**Milestone decision (2026-11-29):** Patrick Mee approved the v0.8.0 holding
+content and The Lone Thorn for Version 1.0. For this transition, he accepted
+prior campaign play for the unchanged holding and targeted candidate tests
+for the new save contract in place of a fresh full campaign on the candidate.
+See [release PR #54](https://github.com/PatrickMee/emerald-isle/pull/54).
 
 **Vision:** A stable, cohesive expansion whose identity, quality, and usability
 support broad public adoption across a full colony arc.
