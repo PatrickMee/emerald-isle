@@ -93,9 +93,6 @@ public sealed class LoneThornProbe : GameComponent
                 case 2:
                     Jump(Now + GenDate.TicksPerDay);
                     Check(Due == 0 && Medicine == medicineBefore + 3, "delivered save never pays out again");
-                    // A resolved save must remain resolved even if it carries an old count.
-                    Field("refillCount").SetValue(Encounter, 0);
-                    GameDataSaveLoader.SaveGame("old-resolved");
                     Load("pending-refill", 3);
                     break;
                 case 3:
@@ -103,6 +100,10 @@ public sealed class LoneThornProbe : GameComponent
                     GameDataSaveLoader.SaveGame("old-pending-zero");
                     Field("refillCount").SetValue(Encounter, 1);
                     GameDataSaveLoader.SaveGame("old-pending-one");
+                    // The old zero-result branch resolved without issuing a letter.
+                    Field("refillCount").SetValue(Encounter, 0);
+                    Field("refillDueTick").SetValue(Encounter, 0);
+                    GameDataSaveLoader.SaveGame("old-resolved");
                     Load("old-pending-zero", 6);
                     break;
                 case 4:
@@ -120,6 +121,7 @@ public sealed class LoneThornProbe : GameComponent
                     Load("old-resolved", 5);
                     break;
                 case 5:
+                    Check(Due == 0 && Roll == 0, "resolved legacy zero does not reopen on load");
                     medicineBefore = Medicine;
                     Jump(Now + GenDate.TicksPerQuadrum);
                     Check(Due == 0 && Medicine == medicineBefore && Letter("A tin at the Lone Thorn") == null, "old recovered saves stay resolved");
