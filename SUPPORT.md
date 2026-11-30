@@ -15,6 +15,11 @@ roll back, restore both the previous package and the save made before the
 upgrade. A save written with a newer package may contain content the older
 package cannot load correctly.
 
+For the v0.8.0 to v1.0.0 upgrade, see the
+[1.0.0 release notes](docs/release/v1.0.0.md). The Lone Thorn is available
+only in colonies started with v1.0.0 enabled. Roll back with the matching
+older package and a pre-upgrade save.
+
 Removing Emerald Isle from a colony that uses its buildings, items, plants,
 animals, or bills is not guaranteed to be safe. Keep a save backup before
 removal; if the colony fails to load or loses content, restore the mod package

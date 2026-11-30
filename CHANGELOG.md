@@ -4,6 +4,17 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
+## [1.0.0]
+
+- Completes the Irish-inspired holding expansion, including the central hearth
+  and its seated social recreation, dry-stone walls, oat foods, linen clothing,
+  Kerry cattle, farmhouse cheese and the wolfhound.
+- Adds The Lone Thorn. An old survey sketch shows a straight route. Someone
+  pencilled in a detour.
+- Updates the Workshop preview and clarifies upgrade and rollback guidance.
+
+See the [1.0.0 release notes](docs/release/v1.0.0.md).
+
 ## [0.6.4] - 2026-08-23
 
 ### Oat Flatbread Food Priority
