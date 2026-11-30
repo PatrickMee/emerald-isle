@@ -1,9 +1,9 @@
-# ADR 0008 The Lone Thorn prototype save state
+# ADR 0008 The Lone Thorn save contract
 
 - **Status** Proposed for maintainer review
 - **Date** 2026-11-27
 - **Decision owner** Patrick Mee
-- **Scope** [Local prototype specification](../specifications/lone-thorn.md)
+- **Scope** [The Lone Thorn specification](../specifications/lone-thorn.md)
 
 Native incidents and quest parts can present a letter, but XML has no verified
 way to enroll only newly started runs, reserve and persist work on an existing
@@ -52,8 +52,34 @@ rebuilds comps from definitions. The existing game component attaches the
 label again from the saved identity in `LoadedGame`, with no extra save field.
 Reverify the binding and inspect title when the supported game build changes.
 
-Prototype saves are disposable (S0). Roll back by running the released
-package with a pre-prototype save. Removing the prototype from its own saves
-may leave missing component or job references and carries no survival claim.
-Review the schema, native job and letter behavior, original-map identity,
-placement failures and reload evidence before accepting durable contracts.
+## Proposed v1.0.0 compatibility commitment
+
+Use S2 for forward upgrade from v0.8.0. Older saves without the component
+default to ineligible, even before day seven. Preserve existing v0.8.0 Defs
+and hearth job types. Same-version saves preserve the native pinned letter,
+excavation job, progress and refill outcome.
+
+Freeze `EmeraldIsle.LoneThornEncounter` and the keys `phase`, `originalMapId`,
+`siteCell`, `treeId`, `workDone`, `refillDueTick` and `refillCount`. Preserve
+`Ineligible`, `Waiting`, `Discovered`, `Recovered`, `Lost` and `Skipped` as
+serialized phase names. Keep `EI_ExcavateLoneThorn`,
+`EmeraldIsle.JobDriver_ExcavateLoneThorn` and the shipped translation keys
+stable. A zero due tick denotes no scheduled delivery, including before the
+refill fields existed. Pending prototype rolls below two are raised to two
+on load. The runtime-only label adds no save field.
+
+Prototype builds carried S0. Selected prototype saves are regression fixtures
+for known transitions and do not certify arbitrary development saves. The
+supported rollback pair is a previous released package and a pre-upgrade
+save. Removing the mod or reopening a v1.0.0 save under v0.8.0 can leave
+unresolved component or job data and is outside the S2 claim.
+
+At most one discovery scans a 35-cell radius, with five-cell solitude checks
+and native reserve/reach checks for otherwise eligible candidates. The active
+target takes one lookup each in-game hour. A pending refill checks the due tick
+and, once due, searches a two-cell placement radius, with hourly retries.
+Terminal states perform only constant-time phase checks. These are code
+bounds. They do not represent frame-time measurements.
+
+Maintainer acceptance of these durable names, defaults and rollback
+boundaries is still required.
