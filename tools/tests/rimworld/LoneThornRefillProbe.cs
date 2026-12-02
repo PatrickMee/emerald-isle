@@ -15,6 +15,7 @@ public sealed class LoneThornProbe : GameComponent
     private FieldInfo Field(string name) => Encounter.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
     private int Due => (int)Field("refillDueTick").GetValue(Encounter);
     private int Roll => (int)Field("refillCount").GetValue(Encounter);
+    private int Work => (int)Field("workDone").GetValue(Encounter);
     private int Now => game.tickManager.TicksGame;
     private Map Map => game.CurrentMap;
     private IntVec3 Cell => (IntVec3)Field("siteCell").GetValue(Encounter);
@@ -35,6 +36,13 @@ public sealed class LoneThornProbe : GameComponent
         stage = next;
         GameDataSaveLoader.LoadGame(name);
     }
+    private void OrderExcavation(Pawn pawn, Plant tree)
+    {
+        var option = FloatMenuMakerMap.GetOptions(new List<Pawn> { pawn }, tree.DrawPos, out _)
+            .First(item => item.Label.IndexOf("excavate at the Lone Thorn", StringComparison.OrdinalIgnoreCase) >= 0);
+        option.action();
+    }
+
     public override void GameComponentUpdate()
     {
         if (stage < 0 || Map == null || LongEventHandler.AnyEventNowOrWaiting || Current.Game != game)
@@ -55,10 +63,24 @@ public sealed class LoneThornProbe : GameComponent
                         .All(item => !item.Label.StartsWith("Lone Thorn (")), "other trees keep their species label");
                     Pawn worker = Map.mapPawns.FreeColonistsSpawned.First(pawn =>
                         pawn.CanReserveAndReach(tree, PathEndMode.Touch, Danger.Some));
-                    var option = FloatMenuMakerMap.GetOptions(new List<Pawn> { worker }, tree.DrawPos, out _)
-                        .First(item => item.Label.IndexOf("excavate at the Lone Thorn", StringComparison.OrdinalIgnoreCase) >= 0);
-                    option.action();
                     medicineBefore = Medicine;
+                    OrderExcavation(worker, tree);
+                    for (int i = 0; i < 3000 && Work == 0; i++) game.tickManager.DoSingleTick();
+                    Check(Work > 0, "pawn reached the tree and started excavating");
+                    int completedWork = Work;
+                    IntVec3 near = worker.Position;
+                    IntVec3 away = GenRadial.RadialCellsAround(tree.Position, 18f, false).First(cell =>
+                        cell.InBounds(Map) && !cell.Fogged(Map) && cell.Standable(Map) &&
+                        cell.DistanceToSquared(tree.Position) >= 100);
+                    worker.Position = away;
+                    for (int i = 0; i < 10; i++) game.tickManager.DoSingleTick();
+                    Check(Work == completedWork && Medicine == medicineBefore && Due == 0 &&
+                        worker.CurJobDef?.defName != "EI_ExcavateLoneThorn",
+                        "moving out of touch stops the job without work or payout");
+                    worker.Position = near;
+                    OrderExcavation(worker, tree);
+                    for (int i = 0; i < 3000 && Work == completedWork; i++) game.tickManager.DoSingleTick();
+                    Check(Work == completedWork + 1, "a new job resumes the existing progress");
                     for (int i = 0; i < 16000 && Due == 0; i++) game.tickManager.DoSingleTick();
                     due = Due;
                     initialRoll = Roll;

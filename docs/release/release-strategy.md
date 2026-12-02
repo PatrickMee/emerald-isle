@@ -37,8 +37,9 @@ Every release must use this artifact path:
    `python3 tools/build-release.py vX.Y.Z`.
 4. Refuse publication unless the final tagged-main ZIP has the approved candidate
    SHA-256. Publish that exact ZIP and checksum to the GitHub release.
-5. Run `python3 tools/stage-workshop-release.py vX.Y.Z`. This downloads the
-   GitHub asset and stages that content into RimWorld's local Mods folder; do not
+5. Run `python3 tools/stage-workshop-release.py vX.Y.Z --expected-sha256 <approved-digest>`.
+   Use the digest recorded in the release PR. The script downloads and verifies
+   the GitHub ZIP before replacing RimWorld's local mod copy. Do not
    rebuild or copy loose feature-branch files for Steam.
 6. Upload the staged local package to existing Workshop item `3763433723`.
 7. On a separate subscribed client, run

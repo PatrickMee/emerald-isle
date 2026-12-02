@@ -133,7 +133,8 @@ namespace EmeraldIsle
 
         internal bool Recover(Thing tree, Pawn pawn)
         {
-            if (!IsActiveTarget(tree) || pawn.Map != tree.Map || workDone < WorkRequired)
+            if (!IsActiveTarget(tree) || pawn.Map != tree.Map || workDone < WorkRequired ||
+                !pawn.CanReachImmediate(tree, PathEndMode.Touch))
                 return false;
 
             if (!TryPlaceMedicine(tree.Map, pawn.Position, MedicineCount, out Thing placed))

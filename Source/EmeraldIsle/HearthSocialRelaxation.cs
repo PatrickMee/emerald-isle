@@ -48,6 +48,25 @@ namespace EmeraldIsle
                 seatCell == hearth.InteractionCell);
         }
 
+        internal static bool HasOpenSeat(Pawn pawn, Building hearth)
+        {
+            Map map = hearth.Map;
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(hearth.Position, NativeSocialSeatRadius, true))
+            {
+                if (!cell.InBounds(map))
+                    continue;
+
+                Building seat = cell.GetEdifice(map);
+                if (seat?.def.building?.isSittable == true &&
+                    !GenAdj.OccupiedRect(seat).Contains(hearth.InteractionCell) &&
+                    !seat.Fogged() && !seat.IsForbidden(pawn) &&
+                    !VacuumUtility.VacuumConcernTo(seat, pawn) &&
+                    Toils_Ingest.TryFindFreeSittingSpotOnThing(seat, pawn, out _))
+                    return true;
+            }
+            return false;
+        }
+
         internal static bool IsCandidateSeat(Job job, Building hearth)
         {
             return job != null && job.targetA.Thing == hearth &&
@@ -76,7 +95,8 @@ namespace EmeraldIsle
             {
                 int i = (start + offset) % spots.Count;
                 Building hearth = spots[i]?.parent as Building;
-                if (!HearthSocialRelaxation.IsReady(hearth))
+                // The native picker scans all gather spots even when this hearth has no chair.
+                if (!HearthSocialRelaxation.IsReady(hearth) || !HearthSocialRelaxation.HasOpenSeat(pawn, hearth))
                     continue;
 
                 Job job = base.TryGiveJobInGatheringArea(pawn, hearth.Position, 0f);

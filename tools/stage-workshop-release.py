@@ -4,13 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.request
 from pathlib import Path
 
-from release_lib import directory_manifest, extract_archive, replace_directory
+from release_lib import extract_archive, replace_directory, sha256_file
 
 
 def read_build_info(package: Path) -> dict[str, str]:
@@ -23,24 +25,36 @@ def read_build_info(package: Path) -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("version", help="published GitHub tag, for example v0.5.0")
+    parser.add_argument(
+        "--expected-sha256", required=True, help="archive SHA-256 from the approved release record",
+    )
     parser.add_argument("--archive", type=Path, help="use a previously downloaded release ZIP")
     parser.add_argument("--destination", type=Path, default=Path.home() / "Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Mods/EmeraldIsle")
     args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", args.expected_sha256):
+        parser.error("--expected-sha256 must contain exactly 64 hexadecimal digits")
     repo = Path(__file__).resolve().parent.parent
-    archive = (args.archive or repo / "build" / "downloads" / f"EmeraldIsle-{args.version}.zip").resolve()
-    if args.archive is None:
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://github.com/PatrickMee/emerald-isle/releases/download/{args.version}/{archive.name}"
-        print(f"Downloading exact GitHub release asset: {url}")
-        urllib.request.urlretrieve(url, archive)
-    if not archive.is_file():
-        parser.error(f"archive does not exist: {archive}")
+    destination = args.destination.absolute()
 
     with tempfile.TemporaryDirectory(prefix="emerald-isle-release-") as temporary:
+        working = Path(temporary)
+        archive = working / "release.zip"
+        if args.archive is None:
+            url = f"https://github.com/PatrickMee/emerald-isle/releases/download/{args.version}/EmeraldIsle-{args.version}.zip"
+            print(f"Downloading exact GitHub release asset: {url}")
+            urllib.request.urlretrieve(url, archive)
+        else:
+            if not args.archive.is_file():
+                parser.error(f"archive does not exist: {args.archive}")
+            shutil.copyfile(args.archive, archive)
+        actual_digest = sha256_file(archive)
+        if actual_digest != args.expected_sha256.lower():
+            print(f"Steam staging refused: ZIP SHA-256 mismatch (got {actual_digest}).", file=sys.stderr)
+            return 1
         try:
-            package = extract_archive(archive, Path(temporary))
+            package = extract_archive(archive, working / "extracted")
             info = read_build_info(package)
-        except ValueError as error:
+        except (OSError, ValueError) as error:
             print(f"Steam staging refused: {error}", file=sys.stderr)
             return 1
         expected = {
@@ -59,12 +73,13 @@ def main() -> int:
         ]
         for command in validators:
             subprocess.run(command, check=True)
-        replace_directory(package, args.destination.resolve())
-        if directory_manifest(package) != directory_manifest(args.destination.resolve()):
-            print("Steam staging refused: installed package differs from the release archive", file=sys.stderr)
+        try:
+            replace_directory(package, destination)
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"Steam staging refused: {error}", file=sys.stderr)
             return 1
 
-    print(f"Exact {args.version} release artifact staged at {args.destination.resolve()}")
+    print(f"Exact {args.version} release artifact staged at {destination}")
     print("MAINTAINER UPLOAD STEPS:")
     print("  1. Launch RimWorld through Steam and select the local EmeraldIsle mod folder.")
     print("  2. Upload to existing Workshop item 3763433723; do not create a new item.")

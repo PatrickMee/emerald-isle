@@ -21,7 +21,7 @@ short reason instead of creating a separate evidence document.
 - [ ] `python3 tools/validate-runtime-contracts.py build/EmeraldIsle` passes
 - [ ] Candidate archive was produced with `tools/build-release.py [Version] --candidate`
 - [ ] Final tagged-main archive has the approved candidate SHA-256
-- [ ] Steam staging used `tools/stage-workshop-release.py [Version]` without
+- [ ] Steam staging used `tools/stage-workshop-release.py [Version] --expected-sha256 [approved digest]` without
       rebuilding from a feature branch or loose source files
 - [ ] After upload, another subscriber machine passed
       `tools/verify-workshop-release.py [Version]`

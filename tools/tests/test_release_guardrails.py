@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -8,13 +9,14 @@ import unittest
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = REPO / "tools"
 sys.path.insert(0, str(TOOLS))
 
-from release_lib import extract_archive, replace_directory  # noqa: E402
+from release_lib import directory_manifest, extract_archive, replace_directory  # noqa: E402
 
 
 class RuntimeContractTests(unittest.TestCase):
@@ -313,6 +315,70 @@ class WorkshopStagingTests(unittest.TestCase):
                 [path.name for path in mods.iterdir() if path.is_dir()],
                 ["EmeraldIsle"],
             )
+
+
+    def test_failed_install_restores_active_package_and_older_backup(self) -> None:
+        for failure in ("rename", "verification"):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                destination = root / "Mods/EmeraldIsle"
+                previous = root / "ModStagingBackups/EmeraldIsle.previous"
+                source = root / "release"
+                for path, version in [(destination, "active"), (previous, "older"), (source, "new")]:
+                    path.mkdir(parents=True)
+                    (path / "version.txt").write_text(version)
+
+                rename = os.replace
+
+                def fail_rename(src: Path, dst: Path) -> None:
+                    if dst == destination and src.name == "incoming":
+                        self.assertNotEqual(src.parent, destination.parent)
+                        raise OSError("injected install failure")
+                    rename(src, dst)
+
+                def fail_verification(path: Path) -> dict[str, tuple[int, str]]:
+                    if path == destination:
+                        return {}
+                    return directory_manifest(path)
+
+                operation = (
+                    patch("release_lib.os.replace", side_effect=fail_rename)
+                    if failure == "rename" else
+                    patch("release_lib.directory_manifest", side_effect=fail_verification)
+                )
+                with operation, self.assertRaises((OSError, ValueError)):
+                    replace_directory(source, destination)
+
+                self.assertEqual((destination / "version.txt").read_text(), "active")
+                self.assertEqual((previous / "version.txt").read_text(), "older")
+                self.assertEqual(list(destination.parent.iterdir()), [destination])
+                self.assertEqual(list(previous.parent.iterdir()), [previous])
+
+    def test_wrong_digest_is_rejected_before_changing_installed_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive_path = root / "release.zip"
+            destination = root / "Mods/EmeraldIsle"
+            destination.mkdir(parents=True)
+            (destination / "version.txt").write_text("old")
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("EmeraldIsle/About/About.xml", "<ModMetaData />")
+                archive.writestr(
+                    "EmeraldIsle/About/BuildInfo.txt",
+                    "version=v1.0.0\npackageId=patrickmee.emeraldisle\nworkshopId=3763433723\n",
+                )
+            result = subprocess.run(
+                [sys.executable, str(TOOLS / "stage-workshop-release.py"), "v1.0.0",
+                 "--archive", str(archive_path), "--expected-sha256", "0" * 64,
+                 "--destination", str(destination)],
+                text=True,
+                capture_output=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("ZIP SHA-256 mismatch", result.stderr)
+            self.assertEqual((destination / "version.txt").read_text(), "old")
+            self.assertFalse((root / "ModStagingBackups").exists())
 
 
 if __name__ == "__main__":
