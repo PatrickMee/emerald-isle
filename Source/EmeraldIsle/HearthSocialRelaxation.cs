@@ -122,10 +122,12 @@ namespace EmeraldIsle
             foreach (Toil toil in base.MakeNewToils())
             {
                 // The native social-relax toil owns seating, conversation and
-                // optional ingestion. Only its joy tick needs a hearth factor.
+                // optional ingestion. Preserve replacement ticks from mods such
+                // as Common Sense, which decide whether to finish a drink.
                 if (toil.socialMode == RandomSocialMode.SuperActive &&
                     toil.defaultCompleteMode == ToilCompleteMode.Delay &&
-                    toil.defaultDuration == job.def.joyDuration)
+                    toil.defaultDuration == job.def.joyDuration &&
+                    toil.tickIntervalAction?.Method.DeclaringType == typeof(JobDriver_SocialRelax))
                     toil.tickIntervalAction = HearthJoyTick;
                 yield return toil;
             }

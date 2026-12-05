@@ -182,10 +182,13 @@ namespace EmeraldIsle
         {
             // Place a single whole stack on an empty cell, so placement never
             // credits partial merges or replaces an existing item.
+            TraverseParms traversal = TraverseParms.For(TraverseMode.NoPassClosedDoors);
             foreach (IntVec3 cell in GenRadial.RadialCellsAround(center, 2f, true))
             {
                 if (!cell.InBounds(map) || !cell.Standable(map) || cell.Fogged(map) ||
-                    cell.GetFirstItem(map) != null || cell.GetMaxItemsAllowedInCell(map) < 1)
+                    cell.GetFirstItem(map) != null || cell.GetMaxItemsAllowedInCell(map) < 1 ||
+                    !GenSight.LineOfSight(center, cell, map, true) ||
+                    !map.reachability.CanReach(center, cell, PathEndMode.OnCell, traversal))
                     continue;
 
                 Thing medicine = ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);

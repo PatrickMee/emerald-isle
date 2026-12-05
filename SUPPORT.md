@@ -27,7 +27,10 @@ and that backup.
 
 Support is best-effort for RimWorld 1.6 Core and the supported DLC listed in
 [the platform policy](docs/engineering/supported-platforms.md). Third-party
-mod combinations are not certified. Before reporting a bug, reproduce with the
+mod combinations are not certified. If a mod such as Common Sense replaces
+the native social-relaxation tick, the hearth keeps that mod's behavior for
+the affected job. The 20% recreation bonus applies to the native tick.
+Before reporting a bug, reproduce with the
 exact packaged build, check its release notes and known issues, and reduce the
 active mod list where safe. Use the repository issue template and include the
 RimWorld version, Emerald Isle release or local build identifier, operating

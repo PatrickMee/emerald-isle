@@ -78,7 +78,10 @@ def replace_directory(source: Path, destination: Path) -> None:
     previous = backup_root / "EmeraldIsle.previous"
     legacy_previous = destination.with_name("EmeraldIsle.previous")
     legacy_incoming = destination.with_name("EmeraldIsle.incoming")
-    for path in (destination, backup_root, previous, legacy_previous, legacy_incoming):
+    for path in (
+        destination, destination.parent, destination.parent.parent,
+        backup_root, previous, legacy_previous, legacy_incoming,
+    ):
         if path.is_symlink():
             raise ValueError(f"refusing symbolic-link staging path: {path}")
     if legacy_incoming.exists():

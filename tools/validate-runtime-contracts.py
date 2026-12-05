@@ -759,6 +759,42 @@ def validate_hearth_social_contracts(
     return errors
 
 
+LONE_THORN_KEYS = (
+    "TreeLabel", "Title", "Discovery", "Excavate", "NoPath", "Reserved",
+    "Lost", "NoRoom", "ClueTitle", "Clue", "RefillTitle", "Refill",
+)
+
+
+def validate_lone_thorn_contract(
+    package: Path, definitions: dict[tuple[str, str], ET.Element]
+) -> list[str]:
+    build_info = package / "About" / "BuildInfo.txt"
+    # Published pre-1.0 packages can still be staged for rollback.
+    if build_info.is_file() and any(
+        line.startswith("version=v0.") for line in build_info.read_text().splitlines()
+    ):
+        return []
+
+    errors: list[str] = []
+    job = definitions.get(("JobDef", "EI_ExcavateLoneThorn"))
+    if job is None or job.findtext("driverClass") != "EmeraldIsle.JobDriver_ExcavateLoneThorn":
+        errors.append("EI_ExcavateLoneThorn must use EmeraldIsle.JobDriver_ExcavateLoneThorn")
+
+    english_root = package / "Languages" / "English" / "Keyed"
+    entries: dict[str, list[str]] = {}
+    for xml_path in english_root.rglob("*.xml"):
+        for entry in ET.parse(xml_path).getroot():
+            entries.setdefault(entry.tag, []).append((entry.text or "").strip())
+    for suffix in LONE_THORN_KEYS:
+        key = f"EI_LoneThorn_{suffix}"
+        values = entries.get(key, [])
+        if len(values) != 1 or not values[0]:
+            errors.append(f"expected one nonempty English keyed entry for {key}")
+        elif suffix in {"TreeLabel", "Discovery", "Refill"} and "{0}" not in values[0]:
+            errors.append(f"{key} must contain the {{0}} placeholder")
+    return errors
+
+
 def validate(package: Path) -> list[str]:
     errors: list[str] = []
     definitions = load_defs(package)
@@ -784,6 +820,7 @@ def validate(package: Path) -> list[str]:
     errors.extend(validate_linen_compatibility_recipe_contracts(typed_definitions))
     errors.extend(validate_hearth_larder_contracts(typed_definitions))
     errors.extend(validate_hearth_social_contracts(package, typed_definitions))
+    errors.extend(validate_lone_thorn_contract(package, typed_definitions))
 
     about_path = package / "About" / "About.xml"
     if not about_path.is_file():

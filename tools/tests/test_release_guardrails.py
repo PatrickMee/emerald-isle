@@ -280,6 +280,25 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertIn("inherit Core domestic-animal filth rate", result.stderr)
 
 
+    def test_lone_thorn_job_and_english_keys_are_required(self) -> None:
+        for missing in ("job", "refill key"):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as temporary:
+                package = Path(temporary) / "EmeraldIsle"
+                shutil.copytree(REPO / "build/EmeraldIsle", package)
+                if missing == "job":
+                    (package / "Defs/JobDefs/LoneThorn.xml").unlink()
+                    expected = "EI_ExcavateLoneThorn"
+                else:
+                    keyed = package / "Languages/English/Keyed/LoneThorn.xml"
+                    xml = ET.parse(keyed)
+                    xml.getroot().remove(xml.getroot().find("EI_LoneThorn_Refill"))
+                    xml.write(keyed)
+                    expected = "EI_LoneThorn_Refill"
+                result = self.run_validator(package)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+
+
 class ArchiveSafetyTests(unittest.TestCase):
     def test_parent_path_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -353,6 +372,30 @@ class WorkshopStagingTests(unittest.TestCase):
                 self.assertEqual((previous / "version.txt").read_text(), "older")
                 self.assertEqual(list(destination.parent.iterdir()), [destination])
                 self.assertEqual(list(previous.parent.iterdir()), [previous])
+
+    def test_linked_mod_or_mods_folder_is_refused(self) -> None:
+        for linked in ("mod", "Mods"):
+            with self.subTest(linked=linked), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / "release"
+                source.mkdir()
+                (source / "version.txt").write_text("new")
+                target = root / "development"
+                target.mkdir()
+                destination = root / "game/Mods/EmeraldIsle"
+                destination.parent.parent.mkdir()
+                if linked == "mod":
+                    destination.parent.mkdir()
+                    destination.symlink_to(target, target_is_directory=True)
+                    existing = target
+                else:
+                    destination.parent.symlink_to(target, target_is_directory=True)
+                    existing = target / "EmeraldIsle"
+                    existing.mkdir()
+                (existing / "version.txt").write_text("developer files")
+                with self.assertRaisesRegex(ValueError, "symbolic-link staging path"):
+                    replace_directory(source, destination)
+                self.assertEqual((existing / "version.txt").read_text(), "developer files")
 
     def test_wrong_digest_is_rejected_before_changing_installed_files(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
