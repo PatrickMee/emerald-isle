@@ -4,6 +4,8 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
+## [1.0.1]
+
 - Make the central hearth's burn bills available to pawns assigned to Hauling.
 - Stop Lone Thorn excavation when the pawn leaves touch range. Earned work
   remains available when a pawn returns.
