@@ -4,6 +4,17 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
+- Make the central hearth's burn bills available to pawns assigned to Hauling.
+- Stop Lone Thorn excavation when the pawn leaves touch range. Earned work
+  remains available when a pawn returns.
+- Skip native hearth recreation searches when no nearby seat can be used.
+- Check the approved ZIP digest before Workshop staging, reject linked install
+  folders, and restore the previous installation if replacement or verification fails.
+- Check that packages contain the Lone Thorn job and its English text.
+- Keep Lone Thorn medicine within reach on the same side of obstacles.
+- Preserve Common Sense's replacement recreation tick and drink-saving behavior.
+- Let both smoked-meat bills combine meat types allowed by the bill.
+
 ## [1.0.0]
 
 - Completes the Irish-inspired holding expansion, including the central hearth

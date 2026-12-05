@@ -94,6 +94,11 @@ if dispatch fails. Bootstrap a new workflow dispatch only after GitHub recognize
 the workflow on its default branch; do not merge unreviewed code to work around
 that platform requirement. A blocked bootstrap remains a review condition.
 
+If Steam's installation changes, the owner can supply a preserved licensed
+1.6 Managed directory with the optional `rimworld_managed_dir` dispatch
+input. The assembly build still requires the pinned game DLL checksum and
+compiler before staging the package.
+
 This limits exposure; an ephemeral runner is not a sandbox. Only reviewed code
 may execute on the maintainer's Mac. Follow GitHub's
 [self-hosted runner security guidance](https://docs.github.com/en/actions/reference/security/secure-use).

@@ -15,6 +15,11 @@ on:
         required: true
         type: string
 
+      rimworld_managed_dir:
+        description: Optional local path to the pinned RimWorld 1.6 Managed directory
+        required: false
+        type: string
+
 permissions:
   contents: read
 
@@ -48,7 +53,7 @@ jobs:
     runs-on: ${{ inputs.runner_label }}
     timeout-minutes: 15
     env:
-      RIMWORLD_MANAGED_DIR: /Users/patrickmee/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed
+      RIMWORLD_MANAGED_DIR: ${{ inputs.rimworld_managed_dir || '/Users/patrickmee/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed' }}
       MONO_FRAMEWORK_REF_DIR: /opt/homebrew/lib/mono/4.7.2-api
     steps:
       - name: Check out exact reviewed commit

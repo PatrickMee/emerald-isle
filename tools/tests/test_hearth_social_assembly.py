@@ -62,7 +62,14 @@ class HearthSocialAssemblyTests(unittest.TestCase):
                          "Toil::defaultDuration", "Toil::tickIntervalAction",
                          "HearthJoyTick"):
             self.assertIn(required, iterator)
-        self.assertEqual(iterator.count("Toil::tickIntervalAction"), 1)
+        self.assertIn("System.Delegate::get_Method", iterator)
+        self.assertIn("get_DeclaringType", iterator)
+        self.assertIn("RimWorld.JobDriver_SocialRelax", iterator)
+
+    def test_lone_thorn_assembly_contains_runtime_entry_points(self) -> None:
+        self.method("LoneThornEncounter", "ExposeData")
+        self.method("FloatMenuOptionProvider_LoneThorn", "GetSingleOptionFor")
+        self.method("JobDriver_ExcavateLoneThorn", "MakeNewToils")
 
     def test_full_joy_advances_to_native_optional_drink_finish(self) -> None:
         tick = self.method("EI_JobDriver_HearthSocialRelax", "HearthJoyTick")

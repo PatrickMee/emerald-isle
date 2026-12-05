@@ -103,7 +103,7 @@ def main() -> int:
     else:
         print("NEXT RELEASE STEP: confirm this SHA-256 matches the approved candidate.")
         print("Publish this exact ZIP and checksum as the GitHub release assets.")
-        print(f"Then run: python3 tools/stage-workshop-release.py {args.version}")
+        print(f"Then run: python3 tools/stage-workshop-release.py {args.version} --expected-sha256 {digest}")
     return 0
 
 

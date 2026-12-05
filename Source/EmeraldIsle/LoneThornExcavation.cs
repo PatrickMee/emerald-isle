@@ -64,6 +64,7 @@ namespace EmeraldIsle
 
             Toil dig = ToilMaker.MakeToil();
             dig.defaultCompleteMode = ToilCompleteMode.Never;
+            dig.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
             dig.tickAction = () =>
             {
                 pawn.rotationTracker.FaceTarget(job.targetA);

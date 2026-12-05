@@ -5,4 +5,8 @@
   <EI_DoBillsCookCentralHearth.verb>cook at</EI_DoBillsCookCentralHearth.verb>
   <EI_DoBillsCookCentralHearth.gerund>cooking at</EI_DoBillsCookCentralHearth.gerund>
 
+  <EI_DoBillsHaulCentralHearth.label>do hauling bills at central hearth</EI_DoBillsHaulCentralHearth.label>
+  <EI_DoBillsHaulCentralHearth.verb>work at</EI_DoBillsHaulCentralHearth.verb>
+  <EI_DoBillsHaulCentralHearth.gerund>working at</EI_DoBillsHaulCentralHearth.gerund>
+
 </LanguageData>

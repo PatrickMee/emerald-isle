@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -70,25 +71,78 @@ def extract_archive(archive_path: Path, destination: Path) -> Path:
 
 
 def replace_directory(source: Path, destination: Path) -> None:
-    """Replace one explicitly named EmeraldIsle directory, retaining one unscanned backup."""
+    """Install a verified copy, rolling back on failure and keeping one backup."""
     if destination.name != "EmeraldIsle":
         raise ValueError(f"refusing unexpected destination: {destination}")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    incoming = destination.with_name("EmeraldIsle.incoming")
-    legacy_previous = destination.with_name("EmeraldIsle.previous")
     backup_root = destination.parent.parent / "ModStagingBackups"
     previous = backup_root / "EmeraldIsle.previous"
-    for path in (destination, incoming, legacy_previous, backup_root, previous):
+    legacy_previous = destination.with_name("EmeraldIsle.previous")
+    legacy_incoming = destination.with_name("EmeraldIsle.incoming")
+    for path in (
+        destination, destination.parent, destination.parent.parent,
+        backup_root, previous, legacy_previous, legacy_incoming,
+    ):
         if path.is_symlink():
             raise ValueError(f"refusing symbolic-link staging path: {path}")
-    if incoming.exists():
-        shutil.rmtree(incoming)
-    shutil.copytree(source, incoming)
+    if legacy_incoming.exists():
+        raise ValueError(f"existing incoming package requires inspection: {legacy_incoming}")
+    for path in (destination, previous, legacy_previous):
+        if path.exists() and not path.is_dir():
+            raise ValueError(f"expected a staging directory: {path}")
+
+    expected = directory_manifest(source)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     backup_root.mkdir(parents=True, exist_ok=True)
-    if previous.exists():
-        shutil.rmtree(previous)
-    if legacy_previous.exists():
-        shutil.rmtree(legacy_previous)
-    if destination.exists():
-        os.replace(destination, previous)
-    os.replace(incoming, destination)
+    if backup_root.stat().st_dev != destination.parent.stat().st_dev:
+        raise ValueError("staging backups must share the Mods filesystem")
+
+    lock = backup_root / "EmeraldIsle.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError as error:
+        raise ValueError(f"another staging operation is active or needs recovery: {lock}") from error
+
+    release_lock = True
+    try:
+        transaction = Path(tempfile.mkdtemp(prefix="EmeraldIsle-", dir=backup_root))
+        incoming = transaction / "incoming"
+        original = transaction / "original"
+        older = transaction / "older-backup"
+        legacy = transaction / "legacy-backup"
+        installed = False
+        try:
+            shutil.copytree(source, incoming)
+            if directory_manifest(incoming) != expected:
+                raise ValueError("incoming package differs from the release archive")
+            if destination.exists():
+                os.replace(destination, original)
+            os.replace(incoming, destination)
+            installed = True
+            if directory_manifest(destination) != expected:
+                raise ValueError("installed package differs from the release archive")
+
+            if legacy_previous.exists():
+                os.replace(legacy_previous, legacy)
+            if original.exists():
+                if previous.exists():
+                    os.replace(previous, older)
+                os.replace(original, previous)
+        except BaseException:
+            try:
+                if installed:
+                    os.replace(destination, incoming)
+                if original.exists():
+                    os.replace(original, destination)
+                if older.exists():
+                    os.replace(older, previous)
+                if legacy.exists():
+                    os.replace(legacy, legacy_previous)
+            except OSError as error:
+                release_lock = False
+                raise RuntimeError(f"staging rollback failed; recovery files are in {transaction}") from error
+            shutil.rmtree(transaction)
+            raise
+        shutil.rmtree(transaction)
+    finally:
+        if release_lock:
+            lock.rmdir()
