@@ -1,11 +1,14 @@
 # Lone Thorn in-game refill regression
 
-Run in a disposable RimWorld 1.6.4871 profile with Core and the exact extracted
+Run in disposable RimWorld 1.6.4871 and 1.7.5041 profiles with Core and the exact extracted
 Emerald Isle package. Compile `LoneThornRefillProbe.cs` as a separate temporary
 test mod assembly against the licensed game, Unity Core, and netstandard
 references used by `tools/build-assembly.sh`. Enable the probe only in the
 disposable profile. It advances simulation ticks, changes test state and exits
 the game after logging the result.
+
+Compile the test DLL once against 1.6 and use it unchanged on both engines.
+On 1.7 capture console output as well as the game log.
 
 Start from a copied save with the tree already discovered. The probe issues
 the right-click excavation job, displaces the worker to verify interruption,

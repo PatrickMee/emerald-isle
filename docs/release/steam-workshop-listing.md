@@ -2,7 +2,7 @@
 
 **Workshop item:** `3763433723`
 **Package ID:** `patrickmee.emeraldisle`
-**Copy prepared for:** v1.0.0
+**Copy prepared for:** v1.0.2
 
 ## Description
 
@@ -67,7 +67,7 @@ These are directions for future development, not announced features or a release
 
 [h1]Requirements[/h1]
 
-Requires RimWorld 1.6 Core. No DLC or other mod is required.
+Requires RimWorld 1.6 or 1.7 Core. No DLC or other mod is required.
 
 [url=https://github.com/PatrickMee/emerald-isle/blob/main/SUPPORT.md]Installation, upgrades, and bug reports[/url]
 ```
@@ -75,9 +75,7 @@ Requires RimWorld 1.6 Core. No DLC or other mod is required.
 ## Change note
 
 ```text
-Emerald Isle 1.0 brings together Irish-inspired farming, craft, dry-stone construction, livestock, and life around the hearth.
+Emerald Isle 1.0.2 supports RimWorld 1.6 and 1.7 in one package. No DLC or other mod is required.
 
-An old survey sketch shows a straight route. Someone pencilled in a detour.
-
-Requires RimWorld 1.6 Core. No DLC or other mod is required.
+Haulers handle hearth burn bills, cooks brew oat wort, and colonists can use another seat when a stool occupies the cooking spot. Smoked-meat bills can combine eligible meats without wasting an extra unit. This update also improves hearth recreation performance and Common Sense compatibility and fixes two edge cases in The Lone Thorn.
 ```

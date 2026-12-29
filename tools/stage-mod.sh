@@ -113,15 +113,15 @@ fi
 xmllint --noout "$about_file"
 
 package_id="$(xmllint --xpath 'string(/ModMetaData/packageId)' "$about_file")"
-supported_version="$(xmllint --xpath 'string(/ModMetaData/supportedVersions/li)' "$about_file")"
+supported_version="$(xmllint --xpath 'concat(count(/ModMetaData/supportedVersions/li), ":", /ModMetaData/supportedVersions/li[1], ",", /ModMetaData/supportedVersions/li[2])' "$about_file")"
 
 if [[ "$package_id" != "patrickmee.emeraldisle" ]]; then
   printf 'Unexpected packageId: %s\n' "$package_id" >&2
   exit 65
 fi
 
-if [[ "$supported_version" != "1.6" ]]; then
-  printf 'Unexpected supported RimWorld version: %s\n' "$supported_version" >&2
+if [[ "$supported_version" != "2:1.6,1.7" ]]; then
+  printf 'Unexpected supported RimWorld versions: %s\n' "${supported_version#*:}" >&2
   exit 65
 fi
 
@@ -159,7 +159,7 @@ trap - EXIT
 
 printf 'Staged Emerald Isle at %s\n' "$output"
 printf 'packageId: %s\n' "$package_id"
-printf 'supported RimWorld version: %s\n' "$supported_version"
+printf 'supported RimWorld versions: %s\n' "${supported_version#*:}"
 
 if [[ "$verify_empty" == true ]]; then
   printf 'empty package verification: passed\n'

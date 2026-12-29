@@ -42,7 +42,10 @@ Every release must use this artifact path:
    the GitHub ZIP before replacing RimWorld's local mod copy. Check that the
    game is closed and the destination contains no unreviewed edits. For a
    different Steam library pass `--destination <game-root>/Mods/EmeraldIsle`.
-   The tool requires a real 1.6 installation with Core and game binaries.
+   The tool checks Core, the game binaries and the package's supported versions.
+   On Mac it recognizes 1.6 in `RimWorldMac.app` and 1.7 in `RimWorld.app`.
+   Choose explicitly when both are installed. Earlier 1.6-only releases
+   can still be staged for rollback on 1.6.
    A lone legacy backup moves outside Mods. If there are two backups and
    no active copy, inspect both before retrying. Do not
    rebuild or copy loose feature-branch files for Steam.

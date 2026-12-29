@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from release_lib import extract_archive, replace_directory, sha256_file
@@ -22,22 +23,39 @@ def read_build_info(package: Path) -> dict[str, str]:
     return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
 
 
-def require_game_install(destination: Path) -> None:
+def default_destination() -> Path:
+    library = Path.home() / "Library/Application Support/Steam/steamapps/common/RimWorld"
+    # A leftover Mods folder can survive Steam replacing the application.
+    apps = [library / name for name in ("RimWorld.app", "RimWorldMac.app")
+            if (library / name / "Version.txt").is_file()]
+    if len(apps) != 1:
+        raise ValueError("no unique RimWorld installation; specify --destination")
+    return apps[0] / "Mods/EmeraldIsle"
+
+
+def require_game_install(destination: Path, supported: list[str]) -> None:
     root = destination.parent.parent
     if destination.parent.name != "Mods" or destination.name != "EmeraldIsle":
         raise ValueError("destination must be the game's Mods/EmeraldIsle folder")
     version = root / "Version.txt"
-    if not version.is_file() or not version.read_text(encoding="utf-8-sig").strip().startswith("1.6."):
-        raise ValueError("no RimWorld 1.6 installation at destination; check --destination")
-    # Check the game beside Mods, including custom Steam library locations.
-    runtimes = (
-        ("Contents/MacOS/RimWorld by Ludeon Studios", "Contents/Resources/Data"),
-        ("RimWorldWin64.exe", "RimWorldWin64_Data"),
-        ("RimWorldLinux", "RimWorldLinux_Data"),
-    )
+    text = version.read_text(encoding="utf-8-sig").strip() if version.is_file() else ""
+    match = re.match(r"(1\.[67])\.\d+\b", text)
+    if not match or match[1] not in supported:
+        raise ValueError("no compatible RimWorld installation at destination; check --destination")
+    if match[1] == "1.7":
+        runtimes = (
+            ("Contents/MacOS/RimWorld", "Contents/MacOS/Assembly-CSharp.dll"),
+            ("RimWorld.exe", "Assembly-CSharp.dll"),
+            ("RimWorld", "Assembly-CSharp.dll"),
+        )
+    else:
+        runtimes = (
+            ("Contents/MacOS/RimWorld by Ludeon Studios", "Contents/Resources/Data/Managed/Assembly-CSharp.dll"),
+            ("RimWorldWin64.exe", "RimWorldWin64_Data/Managed/Assembly-CSharp.dll"),
+            ("RimWorldLinux", "RimWorldLinux_Data/Managed/Assembly-CSharp.dll"),
+        )
     if not (root / "Data/Core/About/About.xml").is_file() or not any(
-        (root / exe).is_file() and (root / data / "Managed/Assembly-CSharp.dll").is_file()
-        for exe, data in runtimes
+        (root / exe).is_file() and (root / assembly).is_file() for exe, assembly in runtimes
     ):
         raise ValueError("incomplete RimWorld installation; expected Core content, executable and game assembly")
 
@@ -49,12 +67,11 @@ def main() -> int:
         "--expected-sha256", required=True, help="archive SHA-256 from the approved release record",
     )
     parser.add_argument("--archive", type=Path, help="use a previously downloaded release ZIP")
-    parser.add_argument("--destination", type=Path, default=Path.home() / "Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Mods/EmeraldIsle")
+    parser.add_argument("--destination", type=Path, help="installed game Mods/EmeraldIsle folder")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-fA-F]{64}", args.expected_sha256):
         parser.error("--expected-sha256 must contain exactly 64 hexadecimal digits")
     repo = Path(__file__).resolve().parent.parent
-    destination = args.destination.absolute()
 
     with tempfile.TemporaryDirectory(prefix="emerald-isle-release-") as temporary:
         working = Path(temporary)
@@ -94,7 +111,9 @@ def main() -> int:
         for command in validators:
             subprocess.run(command, check=True)
         try:
-            require_game_install(destination)
+            destination = args.destination.absolute() if args.destination else default_destination()
+            about = ET.parse(package / "About/About.xml")
+            require_game_install(destination, [v.text for v in about.findall("supportedVersions/li")])
             replace_directory(package, destination)
         except (OSError, RuntimeError, ValueError) as error:
             print(f"Steam staging refused: {error}", file=sys.stderr)

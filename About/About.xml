@@ -5,11 +5,12 @@
   <packageId>patrickmee.emeraldisle</packageId>
   <supportedVersions>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <url>https://github.com/PatrickMee/emerald-isle</url>
   <description>Emerald Isle 1.0.2 is a lore-friendly RimWorld expansion inspired by Irish history, archaeology, and material culture. Grow oats and flax, work dry stone, make linen clothing, raise Kerry cattle and wolfhounds, and provision the larder. Cook, preserve food, brew with oats, and gather around the central hearth.
 
-Requires RimWorld 1.6 Core. No DLC or other mod is required.
+Requires RimWorld 1.6 or 1.7 Core. No DLC or other mod is required.
 
 An old survey sketch shows a straight route. Someone pencilled in a detour.</description>
 </ModMetaData>
