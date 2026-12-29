@@ -35,7 +35,7 @@ class HearthSocialAssemblyTests(unittest.TestCase):
     def test_real_hearth_and_seat_gates_are_wired(self) -> None:
         ready = self.method("HearthSocialRelaxation", "IsReady")
         seat = self.method("HearthSocialRelaxation", "HasValidSeat")
-        candidate = self.method("HearthSocialRelaxation", "IsCandidateSeat")
+        candidate = self.method("HearthSocialRelaxation", "BlocksCooking")
         for required in ("CompGatherSpot::get_Active", "CompRefuelable::get_HasFuel",
                          "FlickUtility::WantsToBeOn", "IsHearthReady"):
             self.assertIn(required, ready)
@@ -50,7 +50,14 @@ class HearthSocialAssemblyTests(unittest.TestCase):
         giver = self.method("EI_JoyGiver_HearthSocialRelax", "TryGiveJob")
         gathering = self.method("EI_JoyGiver_HearthSocialRelax", "TryGiveJobInGatheringArea")
         self.assertIn("JoyGiver_SocialRelax::TryGiveJobInGatheringArea", giver)
-        self.assertIn("HearthSocialRelaxation::IsCandidateSeat", giver)
+        self.assertIn("HearthSocialRelaxation::BlocksCooking", giver)
+        self.assertIn("HearthSocialRelaxation::FindOpenSeat", giver)
+        self.assertRegex(giver, r"stfld [^\n]+Job::targetB")
+        self.assertNotRegex(giver, r"stfld [^\n]+Job::targetC")
+        alternative = self.method("HearthSocialRelaxation", "FindOpenSeat")
+        for gate in ("BlocksCooking", "TryFindFreeSittingSpotOnThing", "LineOfSight",
+                     "CanReach", "IsForbidden", "get_AssignedPawns"):
+            self.assertIn(gate, alternative)
         self.assertRegex(gathering, r"ldnull\s+IL_\w+:  ret")
 
     def test_only_native_social_tick_is_replaced_without_reserving_hearth(self) -> None:

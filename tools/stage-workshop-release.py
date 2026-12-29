@@ -22,6 +22,26 @@ def read_build_info(package: Path) -> dict[str, str]:
     return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
 
 
+def require_game_install(destination: Path) -> None:
+    root = destination.parent.parent
+    if destination.parent.name != "Mods" or destination.name != "EmeraldIsle":
+        raise ValueError("destination must be the game's Mods/EmeraldIsle folder")
+    version = root / "Version.txt"
+    if not version.is_file() or not version.read_text(encoding="utf-8-sig").strip().startswith("1.6."):
+        raise ValueError("no RimWorld 1.6 installation at destination; check --destination")
+    # Check the game beside Mods, including custom Steam library locations.
+    runtimes = (
+        ("Contents/MacOS/RimWorld by Ludeon Studios", "Contents/Resources/Data"),
+        ("RimWorldWin64.exe", "RimWorldWin64_Data"),
+        ("RimWorldLinux", "RimWorldLinux_Data"),
+    )
+    if not (root / "Data/Core/About/About.xml").is_file() or not any(
+        (root / exe).is_file() and (root / data / "Managed/Assembly-CSharp.dll").is_file()
+        for exe, data in runtimes
+    ):
+        raise ValueError("incomplete RimWorld installation; expected Core content, executable and game assembly")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("version", help="published GitHub tag, for example v0.5.0")
@@ -74,6 +94,7 @@ def main() -> int:
         for command in validators:
             subprocess.run(command, check=True)
         try:
+            require_game_install(destination)
             replace_directory(package, destination)
         except (OSError, RuntimeError, ValueError) as error:
             print(f"Steam staging refused: {error}", file=sys.stderr)

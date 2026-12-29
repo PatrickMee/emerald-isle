@@ -41,7 +41,10 @@ uses the exact staged archive, not loose developer files.
 the same command without `--candidate` requires clean, synchronized `main` and an
 annotated tag identifying `HEAD`. Archives have sorted entries, normalized
 timestamps and permissions, and an embedded `About/BuildInfo.txt` containing the
-release version, package ID, and Workshop item ID. Excluding a Git commit from
+release version, package ID, Workshop item ID and, from v1.0.2, the SHA-256
+of the compiled assembly. The validator uses Mono's `monodis` to inspect the
+required runtime types. For v0.8.0, v1.0.0 and v1.0.1 rollback it checks the
+known published DLL hashes instead. Excluding a Git commit from
 the embedded file lets the approved candidate and tagged-main rebuild remain
 byte-identical; the annotated tag and release record retain source provenance.
 

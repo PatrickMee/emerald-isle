@@ -39,12 +39,20 @@ Every release must use this artifact path:
    SHA-256. Publish that exact ZIP and checksum to the GitHub release.
 5. Run `python3 tools/stage-workshop-release.py vX.Y.Z --expected-sha256 <approved-digest>`.
    Use the digest recorded in the release PR. The script downloads and verifies
-   the GitHub ZIP before replacing RimWorld's local mod copy. Do not
+   the GitHub ZIP before replacing RimWorld's local mod copy. Check that the
+   game is closed and the destination contains no unreviewed edits. For a
+   different Steam library pass `--destination <game-root>/Mods/EmeraldIsle`.
+   The tool requires a real 1.6 installation with Core and game binaries.
+   A lone legacy backup moves outside Mods. If there are two backups and
+   no active copy, inspect both before retrying. Do not
    rebuild or copy loose feature-branch files for Steam.
 6. Upload the staged local package to existing Workshop item `3763433723`.
 7. On a separate subscribed client, run
-   `python3 tools/verify-workshop-release.py vX.Y.Z`. This compares Steam's public
-   package size and every subscribed file against the GitHub release artifact.
+   `python3 tools/verify-workshop-release.py vX.Y.Z`. For another Steam library
+   pass `--subscription <library>/steamapps/workshop/content/294100/3763433723`.
+   The installed item manifest in `appworkshop_294100.acf` must match Steam's
+   public manifest. The public size and every subscribed file must match
+   the GitHub release. Running this on the uploader's Mac verifies only its cache.
 
 The release scripts print the next maintainer action so the human Steam upload
 and independent subscriber check cannot be mistaken for automated steps. A game
