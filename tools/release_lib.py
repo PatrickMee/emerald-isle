@@ -104,6 +104,17 @@ def replace_directory(source: Path, destination: Path) -> None:
 
     release_lock = True
     try:
+        # Retrying an upload must not rotate away the last distinct release.
+        if destination.exists():
+            if any(path.is_symlink() for path in destination.rglob("*")):
+                raise ValueError("refusing linked files in the installed package")
+            if directory_manifest(destination) == expected:
+                if legacy_previous.exists():
+                    if previous.exists():
+                        raise ValueError("two backups; inspect both before staging")
+                    os.replace(legacy_previous, previous)
+                return
+
         transaction = Path(tempfile.mkdtemp(prefix="EmeraldIsle-", dir=backup_root))
         incoming = transaction / "incoming"
         original = transaction / "original"

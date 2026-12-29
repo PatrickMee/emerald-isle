@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import struct
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -780,6 +781,31 @@ LEGACY_ASSEMBLIES = {
 }
 
 
+def has_complete_pe_sections(assembly: Path) -> bool:
+    # monodis can still read the CLI type table when trailing PE sections
+    # are missing. Check the file offsets declared by the COFF headers.
+    data = assembly.read_bytes()
+    if len(data) < 64 or data[:2] != b"MZ":
+        return False
+    pe, = struct.unpack_from("<I", data, 0x3C)
+    if pe < 64 or pe + 24 > len(data) or data[pe:pe + 4] != b"PE\x00\x00":
+        return False
+    count, = struct.unpack_from("<H", data, pe + 6)
+    optional_size, = struct.unpack_from("<H", data, pe + 20)
+    table = pe + 24 + optional_size
+    end = table + count * 40
+    if not count or optional_size < 2 or end > len(data):
+        return False
+    magic, = struct.unpack_from("<H", data, pe + 24)
+    if magic not in (0x10B, 0x20B):
+        return False
+    for header in range(table, end, 40):
+        size, offset = struct.unpack_from("<II", data, header + 16)
+        if size and (offset < end or offset + size > len(data)):
+            return False
+    return True
+
+
 def validate_assembly(package: Path, version: str, digest: str) -> list[str]:
     assemblies = list((package / "Assemblies").glob("*.dll"))
     if [assembly.name for assembly in assemblies] != ["EmeraldIsle.dll"]:
@@ -789,8 +815,10 @@ def validate_assembly(package: Path, version: str, digest: str) -> list[str]:
         expected = LEGACY_ASSEMBLIES.get(version, digest)
         if sha256_file(assembly) != expected:
             return ["EmeraldIsle.dll checksum does not match the release"]
-        if version in LEGACY_ASSEMBLIES:
-            return []
+    if not has_complete_pe_sections(assembly):
+        return ["invalid or truncated PE sections in EmeraldIsle.dll"]
+    if version in LEGACY_ASSEMBLIES:
+        return []
 
     # Inspect CLI metadata without loading the DLL or requiring game binaries.
     try:

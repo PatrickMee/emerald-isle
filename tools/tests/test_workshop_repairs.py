@@ -73,6 +73,17 @@ class WorkshopRepairs(unittest.TestCase):
         self.assembly.write_bytes(self.assembly.read_bytes()[:-1])
         self.rejected("checksum")
 
+    def test_truncated_sections_fail_even_with_matching_or_absent_checksum(self) -> None:
+        original = self.assembly.read_bytes()
+        for removed in (1, 512, 2048):
+            self.assembly.write_bytes(original[:-removed])
+            with self.subTest(removed=removed, stamped=True):
+                self.build_info.write_text(f"version=v1.0.2\nassemblySha256={sha256_file(self.assembly)}\n")
+                self.rejected("PE section")
+            with self.subTest(removed=removed, stamped=False):
+                self.build_info.unlink()
+                self.rejected("PE section")
+
     def test_unversioned_assembly_must_define_current_runtime_types(self) -> None:
         self.build_info.unlink()
         dll = self.assembly.read_bytes()
@@ -106,6 +117,22 @@ class WorkshopRepairs(unittest.TestCase):
         previous = self.root / "game/ModStagingBackups/EmeraldIsle.previous"
         self.assertEqual((previous / "unique").read_text(), "original")
         self.assertFalse(legacy.exists())
+
+    def test_repeated_staging_keeps_last_distinct_release(self) -> None:
+        self.destination.mkdir(parents=True)
+        (self.destination / "old").write_text("rollback")
+        replace_directory(self.package, self.destination)
+        previous = self.root / "game/ModStagingBackups/EmeraldIsle.previous"
+        original_inode = self.destination.stat().st_ino
+        replace_directory(self.package, self.destination)
+        self.assertEqual(self.destination.stat().st_ino, original_inode)
+        self.assertEqual((previous / "old").read_text(), "rollback")
+        self.assertFalse((previous.parent / "EmeraldIsle.lock").exists())
+        (self.package / "new").write_text("update")
+        replace_directory(self.package, self.destination)
+        self.assertTrue((self.destination / "new").exists())
+        self.assertTrue((previous / "About/About.xml").exists())
+        self.assertFalse((previous / "new").exists())
 
     def test_competing_backups_are_preserved(self) -> None:
         legacy = self.destination.with_name("EmeraldIsle.previous")
