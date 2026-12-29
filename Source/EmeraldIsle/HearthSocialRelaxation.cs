@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -48,7 +49,7 @@ namespace EmeraldIsle
                 seatCell == hearth.InteractionCell);
         }
 
-        internal static bool HasOpenSeat(Pawn pawn, Building hearth)
+        internal static Building FindOpenSeat(Pawn pawn, Building hearth)
         {
             Map map = hearth.Map;
             foreach (IntVec3 cell in GenRadial.RadialCellsAround(hearth.Position, NativeSocialSeatRadius, true))
@@ -58,23 +59,26 @@ namespace EmeraldIsle
 
                 Building seat = cell.GetEdifice(map);
                 if (seat?.def.building?.isSittable == true &&
-                    !GenAdj.OccupiedRect(seat).Contains(hearth.InteractionCell) &&
+                    !BlocksCooking(seat, hearth) &&
                     !seat.Fogged() && !seat.IsForbidden(pawn) &&
                     !VacuumUtility.VacuumConcernTo(seat, pawn) &&
-                    Toils_Ingest.TryFindFreeSittingSpotOnThing(seat, pawn, out _))
-                    return true;
+                    Toils_Ingest.TryFindFreeSittingSpotOnThing(seat, pawn, out IntVec3 spot) &&
+                    spot.InHorDistOf(hearth.Position, NativeSocialSeatRadius) &&
+                    GenSight.LineOfSight(hearth.Position, seat.Position, map, true) &&
+                    pawn.CanReach(spot, PathEndMode.OnCell, Danger.None))
+                {
+                    CompAssignableToPawn_Throne throne = seat.GetComp<CompAssignableToPawn_Throne>();
+                    if (throne == null || throne.AssignedPawns.Contains(pawn))
+                        return seat;
+                }
             }
-            return false;
+            return null;
         }
 
-        internal static bool IsCandidateSeat(Job job, Building hearth)
+        // A multi-cell bench can assign any occupied cell to the pawn.
+        internal static bool BlocksCooking(Building seat, Building hearth)
         {
-            return job != null && job.targetA.Thing == hearth &&
-                job.targetB.HasThing && job.targetB.Thing is Building seat &&
-                seat.def.building != null && seat.def.building.isSittable &&
-                // A multi-cell bench can assign any occupied cell to the pawn.
-                // Reject the whole seat if one could block the cooking position.
-                !GenAdj.OccupiedRect(seat).Contains(hearth.InteractionCell);
+            return GenAdj.OccupiedRect(seat).Contains(hearth.InteractionCell);
         }
     }
 
@@ -96,12 +100,23 @@ namespace EmeraldIsle
                 int i = (start + offset) % spots.Count;
                 Building hearth = spots[i]?.parent as Building;
                 // The native picker scans all gather spots even when this hearth has no chair.
-                if (!HearthSocialRelaxation.IsReady(hearth) || !HearthSocialRelaxation.HasOpenSeat(pawn, hearth))
+                if (!HearthSocialRelaxation.IsReady(hearth))
+                    continue;
+                Building alternative = HearthSocialRelaxation.FindOpenSeat(pawn, hearth);
+                if (alternative == null)
                     continue;
 
                 Job job = base.TryGiveJobInGatheringArea(pawn, hearth.Position, 0f);
-                if (HearthSocialRelaxation.IsCandidateSeat(job, hearth))
-                    return job;
+                if (job == null || job.targetA.Thing != hearth ||
+                    !(job.targetB.Thing is Building seat) || seat.def.building?.isSittable != true)
+                    continue;
+
+                // Native SocialRelax stops at its first chair. Redirect only a
+                // cooking-position conflict before the driver reserves a cell.
+                // The original job retains its drink, count and mod callbacks.
+                if (HearthSocialRelaxation.BlocksCooking(seat, hearth))
+                    job.targetB = alternative;
+                return job;
             }
             return null;
         }

@@ -7,6 +7,7 @@
     <description>Mix raw oats and hops into wort for fermentation in a fermenting barrel.</description>
     <jobString>Making oat wort.</jobString>
     <workSpeedStat>DrugCookingSpeed</workSpeedStat>
+    <requiredGiverWorkType>Cooking</requiredGiverWorkType>
     <workSkill>Cooking</workSkill>
     <effectWorking>Cook</effectWorking>
     <soundWorking>Recipe_Brewing</soundWorking>

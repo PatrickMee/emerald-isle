@@ -81,8 +81,10 @@ def main() -> int:
     subprocess.run([str(repo / "tools" / "stage-mod.sh")], cwd=repo, check=True)
     package = repo / "build" / "EmeraldIsle"
     build_info = package / "About" / "BuildInfo.txt"
+    assembly_digest = sha256_file(package / "Assemblies" / "EmeraldIsle.dll")
     build_info.write_text(
         f"version={args.version}\n"
+        f"assemblySha256={assembly_digest}\n"
         "packageId=patrickmee.emeraldisle\nworkshopId=3763433723\n",
         encoding="utf-8",
     )

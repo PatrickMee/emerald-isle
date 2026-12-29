@@ -18,3 +18,18 @@ placement and checks the hourly retry and single payout. Test fixtures
 exercise upgrade of legacy pending counts and resolved saves, and confirm
 that a replacement tree cannot receive the refill. Keep game references,
 saves and the test mod outside distributable packages.
+
+## Hearth regression
+
+Compile `HearthRegressionProbe.cs` separately using the same references. Use an
+isolated Core quicktest with Emerald Isle and this probe only. The probe issues
+jobs, changes work priorities and stock, advances simulation and exits. Never
+run it on a normal save. Require `HEARTH COMPLETE` and no `HEARTH FAILED`.
+
+Check the same run with Harmony and Common Sense when changing seat selection.
+The test exercises Hauling and Cooking assignments through Core's work picker,
+a blocked seat and a valid alternative, actual seated joy gain, and completed
+mixed-meat bills using exactly 12 and 48 standard units. Both recipes retain
+Core's nutrition field and displayed costs. The recipe-specific value getter
+compensates for single-precision subtraction before Core rounds the last stack
+up. It does not change the food stat or any other recipe.

@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import argparse
 import math
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from release_lib import sha256_file
 
 
 REQUIRED_DEF_NAMES = {
@@ -488,7 +491,7 @@ def validate_linen_compatibility_recipe_contracts(
 
         skill_requirements = [
             (element.tag, (element.text or "").strip())
-            for element in recipe.find("skillRequirements") or []
+            for element in recipe.findall("skillRequirements/*")
         ]
         if skill_requirements != values["skillRequirements"]:
             errors.append(
@@ -535,12 +538,21 @@ def validate_linen_compatibility_recipe_contracts(
 
 
 def validate_hearth_larder_contracts(
-    definitions: dict[tuple[str, str], ET.Element],
+    definitions: dict[tuple[str, str], ET.Element], version: str,
 ) -> list[str]:
     errors: list[str] = []
     hearth = definitions.get(("ThingDef", "EI_CentralHearth"))
     if hearth is None:
         return ["missing ThingDef EI_CentralHearth"]
+
+    pre_mixing = version in {"v0.8.0", "v1.0.0"}
+    legacy = version in LEGACY_ASSEMBLIES
+    if not pre_mixing:
+        hauling = definitions.get(("WorkGiverDef", "EI_DoBillsHaulCentralHearth"))
+        if (hauling is None or hauling.findtext("workType") != "Hauling" or
+                hauling.findtext("giverClass") != "WorkGiver_DoBill" or
+                [node.text for node in hauling.findall("fixedBillGiverDefs/li")] != ["EI_CentralHearth"]):
+            errors.append("EI_DoBillsHaulCentralHearth must route Hauling bills to EI_CentralHearth")
 
     expected_hearth_values = {
         "statBases/WorkTableWorkSpeedFactor": "0.65",
@@ -659,7 +671,8 @@ def validate_hearth_larder_contracts(
             "requiredGiverWorkType": "Cooking",
             "effectWorking": "Cook",
             "soundWorking": "Recipe_CookMeal",
-            "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+            "ingredientValueGetterClass": ("IngredientValueGetter_Nutrition" if legacy
+                                           else "EmeraldIsle.EI_SmokedMeatNutrition"),
             "ingredients/li/count": count,
             "ingredients/li/filter/categories/li": "MeatRaw",
             "fixedIngredientFilter/categories/li": "MeatRaw",
@@ -667,6 +680,8 @@ def validate_hearth_larder_contracts(
             "skillRequirements/Cooking": "4",
             "displayPriority": priority,
         }
+        if not pre_mixing:
+            expected_values["allowMixingIngredients"] = "true"
         for path, expected in expected_values.items():
             actual = recipe.findtext(path)
             if actual != expected:
@@ -701,6 +716,8 @@ def validate_hearth_larder_contracts(
             "products/Wort": "5",
             "displayPriority": "105",
         }
+        if not legacy:
+            expected_wort_values["requiredGiverWorkType"] = "Cooking"
         for path, expected in expected_wort_values.items():
             actual = wort.findtext(path)
             if actual != expected:
@@ -751,12 +768,45 @@ def validate_hearth_social_contracts(
     ) != (job.findtext("reportString") if job is not None else None):
         errors.append("hearth social job reportString must match its English injection")
 
+    return errors
+
+
+# Published before BuildInfo recorded the assembly checksum. Only these
+# exact builds can use the earlier recipe and assembly contracts on rollback.
+LEGACY_ASSEMBLIES = {
+    "v0.8.0": "5571046eed53ac829e0f5056e56a5f40448c4a0fdb39e0a9f1de25b0d5028928",
+    "v1.0.0": "8fbcbef090e55e40c5fad78d4d23a7a0de467c554bed2218c085e1556f1900ec",
+    "v1.0.1": "6e333b5a935dee0ed457318d6184b92fd796db3a50d1ca465ed9056f83df7feb",
+}
+
+
+def validate_assembly(package: Path, version: str, digest: str) -> list[str]:
     assemblies = list((package / "Assemblies").glob("*.dll"))
     if [assembly.name for assembly in assemblies] != ["EmeraldIsle.dll"]:
-        errors.append("public package must contain exactly one EmeraldIsle.dll")
-    elif not assemblies[0].read_bytes().startswith(b"MZ"):
-        errors.append("EmeraldIsle.dll is not a compiled PE assembly")
-    return errors
+        return ["public package must contain exactly one EmeraldIsle.dll"]
+    assembly = assemblies[0]
+    if version:
+        expected = LEGACY_ASSEMBLIES.get(version, digest)
+        if sha256_file(assembly) != expected:
+            return ["EmeraldIsle.dll checksum does not match the release"]
+        if version in LEGACY_ASSEMBLIES:
+            return []
+
+    # Inspect CLI metadata without loading the DLL or requiring game binaries.
+    try:
+        result = subprocess.run(["monodis", "--typedef", str(assembly)], capture_output=True,
+                                text=True, errors="replace", timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return ["cannot inspect EmeraldIsle.dll with monodis"]
+    if result.returncode:
+        return ["invalid EmeraldIsle.dll metadata"]
+    required = {"EI_JoyGiver_HearthSocialRelax", "EI_JobDriver_HearthSocialRelax",
+                "EI_SmokedMeatNutrition", "LoneThornEncounter", "LoneThornJobDefOf",
+                "FloatMenuOptionProvider_LoneThorn", "JobDriver_ExcavateLoneThorn"}
+    types = {parts[1] for line in result.stdout.splitlines()
+             if len(parts := line.split()) > 1 and parts[0].endswith(":")}
+    missing = sorted(name for name in required if f"EmeraldIsle.{name}" not in types)
+    return ["EmeraldIsle.dll missing types: " + ", ".join(missing)] if missing else []
 
 
 LONE_THORN_KEYS = (
@@ -768,13 +818,6 @@ LONE_THORN_KEYS = (
 def validate_lone_thorn_contract(
     package: Path, definitions: dict[tuple[str, str], ET.Element]
 ) -> list[str]:
-    build_info = package / "About" / "BuildInfo.txt"
-    # Published pre-1.0 packages can still be staged for rollback.
-    if build_info.is_file() and any(
-        line.startswith("version=v0.") for line in build_info.read_text().splitlines()
-    ):
-        return []
-
     errors: list[str] = []
     job = definitions.get(("JobDef", "EI_ExcavateLoneThorn"))
     if job is None or job.findtext("driverClass") != "EmeraldIsle.JobDriver_ExcavateLoneThorn":
@@ -818,9 +861,21 @@ def validate(package: Path) -> list[str]:
     errors.extend(validate_oat_bulk_recipe_contracts(typed_definitions))
     errors.extend(validate_oat_bulk_milling_recipe_contract(typed_definitions))
     errors.extend(validate_linen_compatibility_recipe_contracts(typed_definitions))
-    errors.extend(validate_hearth_larder_contracts(typed_definitions))
+    version = digest = ""
+    build_info = package / "About/BuildInfo.txt"
+    if build_info.is_file():
+        lines = build_info.read_text().splitlines()
+        versions = [line.split("=", 1)[1] for line in lines if line.startswith("version=")]
+        if len(versions) != 1 or not versions[0]:
+            errors.append("BuildInfo must contain a single version")
+        else:
+            version = versions[0]
+        digest = dict(line.split("=", 1) for line in lines if "=" in line).get("assemblySha256", "")
+    errors.extend(validate_assembly(package, version, digest))
+    errors.extend(validate_hearth_larder_contracts(typed_definitions, version))
     errors.extend(validate_hearth_social_contracts(package, typed_definitions))
-    errors.extend(validate_lone_thorn_contract(package, typed_definitions))
+    if version != "v0.8.0":
+        errors.extend(validate_lone_thorn_contract(package, typed_definitions))
 
     about_path = package / "About" / "About.xml"
     if not about_path.is_file():

@@ -127,6 +127,12 @@ def replace_directory(source: Path, destination: Path) -> None:
                 if previous.exists():
                     os.replace(previous, older)
                 os.replace(original, previous)
+            elif legacy.exists():
+                # An interrupted older installer may have left no active
+                # directory. Its only backup must survive transaction cleanup.
+                if previous.exists():
+                    raise ValueError("two backups and no active mod; inspect both before staging")
+                os.replace(legacy, previous)
         except BaseException:
             try:
                 if installed:

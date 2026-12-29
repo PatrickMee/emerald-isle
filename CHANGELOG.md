@@ -4,6 +4,13 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
+- Keep oat brewing assigned to cooks while haulers handle hearth burn bills.
+- Correct mixed-stack rounding for single and bulk smoked meat.
+- Allow hearth recreation at another seat when a stool occupies the cooking spot.
+- Check the installation before Workshop staging and preserve a lone legacy backup.
+- Validate hearth assignments, mixed recipes and the gameplay assembly. Compare
+  the installed Workshop manifest with Steam before confirming downloaded files.
+
 ## [1.0.1]
 
 - Make the central hearth's burn bills available to pawns assigned to Hauling.

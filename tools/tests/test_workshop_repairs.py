@@ -1,0 +1,148 @@
+"""Regression cases for the hearth patch and Steam release workflow."""
+from __future__ import annotations
+
+import io
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS))
+from release_lib import directory_size, replace_directory, sha256_file  # noqa: E402
+
+STAGE = runpy.run_path(str(TOOLS / "stage-workshop-release.py"))
+VERIFY = runpy.run_path(str(TOOLS / "verify-workshop-release.py"))
+
+
+class WorkshopRepairs(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.destination = self.root / "game/Mods/EmeraldIsle"
+        self.package = self.root / "source/EmeraldIsle"
+        shutil.copytree(TOOLS.parent / "build/EmeraldIsle", self.package)
+        self.assembly = self.package / "Assemblies/EmeraldIsle.dll"
+        self.build_info = self.package / "About/BuildInfo.txt"
+        self.build_info.write_text(
+            f"version=v1.0.2\nassemblySha256={sha256_file(self.assembly)}\n"
+            "packageId=patrickmee.emeraldisle\nworkshopId=3763433723\n"
+        )
+
+    def archive(self) -> Path:
+        archive = self.root / "release.zip"
+        with zipfile.ZipFile(archive, "w") as output:
+            for path in self.package.rglob("*"):
+                if path.is_file():
+                    output.write(path, path.relative_to(self.package.parent))
+        return archive
+
+    def rejected(self, reason: str) -> None:
+        result = subprocess.run([sys.executable, str(TOOLS / "validate-runtime-contracts.py"),
+                                 str(self.package)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(reason, result.stderr)
+
+    def test_hauling_and_brewing_assignments(self) -> None:
+        defs = self.package / "Defs/WorkGiverDefs/EI_CentralHearth_WorkGivers.xml"
+        tree = ET.parse(defs)
+        tree.getroot().remove(tree.find("WorkGiverDef[defName='EI_DoBillsHaulCentralHearth']"))
+        tree.write(defs)
+        self.rejected("EI_DoBillsHaulCentralHearth")
+        recipe = self.package / "Defs/RecipeDefs/EI_OatWort_Recipes.xml"
+        recipe.write_text(recipe.read_text().replace("<requiredGiverWorkType>Cooking</requiredGiverWorkType>", ""))
+        self.rejected("EI_MakeOatWort/requiredGiverWorkType")
+
+    def test_smoking_bills_require_mixing_and_nutrition_getter(self) -> None:
+        recipe = self.package / "Defs/RecipeDefs/EI_SmokedMeat_Recipes.xml"
+        recipe.write_text(recipe.read_text().replace("<allowMixingIngredients>true</allowMixingIngredients>", "")
+                          .replace("EmeraldIsle.EI_SmokedMeatNutrition", "IngredientValueGetter_Nutrition"))
+        for name in ("EI_SmokeMeat", "EI_SmokeMeatBulk"):
+            self.rejected(name + "/allowMixingIngredients")
+            self.rejected(name + "/ingredientValueGetterClass")
+
+    def test_release_assembly_must_match_its_build(self) -> None:
+        self.assembly.write_bytes(self.assembly.read_bytes()[:-1])
+        self.rejected("checksum")
+
+    def test_unversioned_assembly_must_define_current_runtime_types(self) -> None:
+        self.build_info.unlink()
+        dll = self.assembly.read_bytes()
+        self.assembly.write_bytes(dll.replace(b"EI_SmokedMeatNutrition", b"XX_SmokedMeatNutrition"))
+        self.rejected("missing types")
+        self.assembly.write_bytes(b"MZ")
+        self.rejected("EmeraldIsle.dll")
+
+    def test_missing_game_does_not_create_fake_installation(self) -> None:
+        archive = self.archive()
+        args = ["stage", "v1.0.2", "--archive", str(archive), "--expected-sha256", sha256_file(archive),
+                "--destination", str(self.destination)]
+        with patch.object(sys, "argv", args), redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(STAGE["main"](), 1)
+        self.assertIn("no RimWorld 1.6 installation", errors.getvalue())
+        self.assertFalse(self.destination.parent.parent.exists())
+
+    def test_wrong_version_and_incomplete_runtime_refused(self) -> None:
+        game = self.destination.parent.parent
+        game.mkdir()
+        for version, reason in (("1.7.5041", "1.6 installation"), ("1.6.4871", "incomplete")):
+            (game / "Version.txt").write_text(version)
+            with self.assertRaisesRegex(ValueError, reason):
+                STAGE["require_game_install"](self.destination)
+
+    def test_only_legacy_backup_is_migrated(self) -> None:
+        legacy = self.destination.with_name("EmeraldIsle.previous")
+        legacy.mkdir(parents=True)
+        (legacy / "unique").write_text("original")
+        replace_directory(self.package, self.destination)
+        previous = self.root / "game/ModStagingBackups/EmeraldIsle.previous"
+        self.assertEqual((previous / "unique").read_text(), "original")
+        self.assertFalse(legacy.exists())
+
+    def test_competing_backups_are_preserved(self) -> None:
+        legacy = self.destination.with_name("EmeraldIsle.previous")
+        previous = self.root / "game/ModStagingBackups/EmeraldIsle.previous"
+        for index, folder in enumerate((legacy, previous)):
+            folder.mkdir(parents=True)
+            (folder / "unique").write_text(str(index))
+        with self.assertRaisesRegex(ValueError, "two backups"):
+            replace_directory(self.package, self.destination)
+        self.assertFalse(self.destination.exists())
+        self.assertEqual((legacy / "unique").read_text(), "0")
+        self.assertEqual((previous / "unique").read_text(), "1")
+
+    def test_manifest_must_belong_to_installed_item_even_if_all_files_match(self) -> None:
+        cache = self.root / "workshop/content/294100/3763433723"
+        shutil.copytree(self.package, cache)
+        archive = self.archive()
+        details = dict(result=1, publishedfileid="3763433723", consumer_app_id=294100,
+                       file_size=directory_size(cache), time_updated=1, hcontent_file="222")
+        main = VERIFY["main"]
+        args = ["verify", "v1.0.2", "--archive", str(archive), "--subscription", str(cache)]
+        acf = self.root / "workshop/appworkshop_294100.acf"
+        with (
+            patch.dict(main.__globals__, public_details=lambda: details),
+            patch.object(sys, "argv", args),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(main(), 1)
+            for installed, expected in (("111", 1), ("222", 0)):
+                acf.write_text(
+                    '"AppWorkshop" { "appid" "294100" "WorkshopItemsInstalled" { '
+                    '"123" { "manifest" "222" } "3763433723" { "manifest" "' + installed + '" } } '
+                    '"WorkshopItemDetails" { "3763433723" { "latest_manifest" "222" } } }'
+                )
+                self.assertEqual(main(), expected)
+            (cache / "About/Preview.png").write_bytes(b"changed")
+            self.assertEqual(main(), 1)
+            args[-1] = str(self.package)
+            self.assertEqual(main(), 1)

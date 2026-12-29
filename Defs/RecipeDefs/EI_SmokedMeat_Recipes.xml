@@ -12,7 +12,7 @@
     <effectWorking>Cook</effectWorking>
     <soundWorking>Recipe_CookMeal</soundWorking>
     <allowMixingIngredients>true</allowMixingIngredients>
-    <ingredientValueGetterClass>IngredientValueGetter_Nutrition</ingredientValueGetterClass>
+    <ingredientValueGetterClass>EmeraldIsle.EI_SmokedMeatNutrition</ingredientValueGetterClass>
     <ingredients>
       <li>
         <filter>
@@ -59,7 +59,7 @@
     <effectWorking>Cook</effectWorking>
     <soundWorking>Recipe_CookMeal</soundWorking>
     <allowMixingIngredients>true</allowMixingIngredients>
-    <ingredientValueGetterClass>IngredientValueGetter_Nutrition</ingredientValueGetterClass>
+    <ingredientValueGetterClass>EmeraldIsle.EI_SmokedMeatNutrition</ingredientValueGetterClass>
     <ingredients>
       <li>
         <filter>

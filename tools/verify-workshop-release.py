@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 import tempfile
 import urllib.parse
@@ -27,6 +28,41 @@ def public_details() -> dict[str, object]:
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = json.load(response)
     return payload["response"]["publishedfiledetails"][0]
+
+
+def installed_manifest(subscription: Path) -> str:
+    # Use Steam's installed record, never WorkshopItemDetails.latest_manifest
+    # (the latter can already name an update still waiting to download).
+    if subscription.parts[-3:] != ("content", "294100", ITEM_ID):
+        raise ValueError("expected Steam's workshop/content/294100/" + ITEM_ID)
+    if any(path.is_symlink() for path in (subscription, *subscription.parents[:2])):
+        raise ValueError("linked subscriber folder cannot establish an independent cache")
+    acf = subscription.parents[2] / "appworkshop_294100.acf"
+    tokens = iter(shlex.split(acf.read_text(encoding="utf-8-sig")))
+    stack = []
+    app = ("AppWorkshop",)
+    installed = app + ("WorkshopItemsInstalled", ITEM_ID)
+    manifest = app_id = None
+    for key in tokens:
+        if key == "}":
+            if not stack:
+                raise ValueError("unexpected closing brace in Steam manifest")
+            stack.pop()
+            continue
+        value = next(tokens, None)
+        if value == "{":
+            stack.append(key)
+        elif value is None or value == "}":
+            raise ValueError("incomplete Steam manifest")
+        elif tuple(stack) == app and key == "appid":
+            app_id = value
+        elif tuple(stack) == installed and key == "manifest":
+            if manifest is not None:
+                raise ValueError("ambiguous Steam item manifest")
+            manifest = value
+    if stack or app_id != "294100" or not manifest or not manifest.isdecimal() or int(manifest) == 0:
+        raise ValueError("missing or invalid installed RimWorld Workshop manifest")
+    return manifest
 
 
 def main() -> int:
@@ -61,6 +97,10 @@ def main() -> int:
             print("Verification refused: archive BuildInfo version does not match", file=sys.stderr)
             return 1
         details = public_details()
+        if (details.get("result") != 1 or str(details.get("publishedfileid")) != ITEM_ID
+                or str(details.get("consumer_app_id")) != "294100"):
+            print("FAILED: Steam did not return the Emerald Isle item for RimWorld.", file=sys.stderr)
+            return 1
         expected_size = directory_size(expected)
         public_size = int(details["file_size"])
         updated = datetime.fromtimestamp(int(details["time_updated"]), tz=timezone.utc).isoformat()
@@ -70,12 +110,20 @@ def main() -> int:
         if public_size != expected_size:
             print("FAILED: Steam's public package size does not match the release artifact.", file=sys.stderr)
             return 1
-        subscription = args.subscription.resolve()
+        subscription = args.subscription.absolute()
+        try:
+            local_manifest = installed_manifest(subscription)
+        except (OSError, ValueError) as error:
+            print(f"FAILED: cannot verify Steam's installed manifest: {error}", file=sys.stderr)
+            return 1
+        if local_manifest != str(details.get("hcontent_file")):
+            print(f"FAILED: installed manifest {local_manifest} differs from Steam's public manifest.", file=sys.stderr)
+            return 1
         if not subscription.is_dir() or directory_manifest(subscription) != directory_manifest(expected):
             print("FAILED: this machine's Workshop subscription is not the published release artifact.", file=sys.stderr)
             print("Exit RimWorld and Steam, restart Steam, then unsubscribe/resubscribe and run this check again.", file=sys.stderr)
             return 1
-    print(f"PASS: Steam and this subscriber both contain the exact {args.version} release content.")
+    print(f"PASS: installed and public manifests match. This cache matches every {args.version} file.")
     return 0
 
 
