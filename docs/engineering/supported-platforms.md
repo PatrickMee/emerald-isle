@@ -1,15 +1,14 @@
 # Supported RimWorld and DLC Policy
 
-**Baseline:** v0.0.0  
-**Effective:** Version 0.1 planning
+**Dual-version target:** v1.0.2
 
 ## Required Platform
 
-- RimWorld 1.6
+- RimWorld 1.6 or 1.7
 - Core game content
 
 Older RimWorld versions are unsupported unless a future roadmap and release record
-explicitly add them. Support claims apply to tested 1.6 builds; game updates may
+explicitly add them. Support claims apply to tested 1.6 and 1.7 builds; game updates may
 require revalidation before a project release is declared compatible.
 
 ## Officially Supported DLC

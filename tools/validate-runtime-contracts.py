@@ -910,6 +910,9 @@ def validate(package: Path) -> list[str]:
         errors.append("missing About/About.xml")
     else:
         about = ET.parse(about_path).getroot()
+        supported = ["1.6"] if version in LEGACY_ASSEMBLIES else ["1.6", "1.7"]
+        if [v.text for v in about.findall("supportedVersions/li")] != supported:
+            errors.append(f"About/About.xml expected supported versions {supported}")
         if about.findtext("packageId") != "patrickmee.emeraldisle":
             errors.append("About/About.xml has an unexpected packageId")
 

@@ -98,16 +98,60 @@ class WorkshopRepairs(unittest.TestCase):
                 "--destination", str(self.destination)]
         with patch.object(sys, "argv", args), redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(STAGE["main"](), 1)
-        self.assertIn("no RimWorld 1.6 installation", errors.getvalue())
+        self.assertIn("no compatible RimWorld installation", errors.getvalue())
         self.assertFalse(self.destination.parent.parent.exists())
 
     def test_wrong_version_and_incomplete_runtime_refused(self) -> None:
         game = self.destination.parent.parent
         game.mkdir()
-        for version, reason in (("1.7.5041", "1.6 installation"), ("1.6.4871", "incomplete")):
+        for version, reason in (("1.8.0", "no compatible"), ("1.7.5041", "incomplete"), ("1.6.4871", "incomplete")):
             (game / "Version.txt").write_text(version)
             with self.assertRaisesRegex(ValueError, reason):
-                STAGE["require_game_install"](self.destination)
+                STAGE["require_game_install"](self.destination, ["1.6", "1.7"])
+
+    def test_both_supported_versions_required(self) -> None:
+        about = self.package / "About/About.xml"
+        original = about.read_text()
+        for version in ("1.6", "1.7"):
+            with self.subTest(version=version):
+                about.write_text(original.replace(f"<li>{version}</li>", ""))
+                self.rejected("expected supported versions")
+
+    def test_mac_game_layouts_and_legacy_packages(self) -> None:
+        game = self.destination.parent.parent
+        for name in ("Data/Core/About/About.xml", "Contents/MacOS/RimWorld",
+                     "Contents/MacOS/Assembly-CSharp.dll"):
+            path = game / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        version = game / "Version.txt"
+        version.write_text("1.7.5041 rev1065")
+        check = STAGE["require_game_install"]
+        check(self.destination, ["1.6", "1.7"])
+        with self.assertRaisesRegex(ValueError, "no compatible"):
+            check(self.destination, ["1.6"])
+        version.write_text("1.6.4871 rev597")
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            check(self.destination, ["1.6", "1.7"])
+        (game / "Contents/MacOS/RimWorld by Ludeon Studios").touch()
+        managed = game / "Contents/Resources/Data/Managed"
+        managed.mkdir(parents=True)
+        (managed / "Assembly-CSharp.dll").touch()
+        check(self.destination, ["1.6", "1.7"])
+        check(self.destination, ["1.6"])
+
+    def test_default_ignores_orphaned_mods_and_refuses_ambiguous_apps(self) -> None:
+        library = self.root / "Library/Application Support/Steam/steamapps/common/RimWorld"
+        old = library / "RimWorldMac.app"
+        new = library / "RimWorld.app"
+        (old / "Mods").mkdir(parents=True)
+        new.mkdir()
+        (new / "Version.txt").write_text("1.7.5041")
+        with patch.object(Path, "home", return_value=self.root):
+            self.assertEqual(STAGE["default_destination"](), new / "Mods/EmeraldIsle")
+            (old / "Version.txt").write_text("1.6.4871")
+            with self.assertRaisesRegex(ValueError, "no unique"):
+                STAGE["default_destination"]()
 
     def test_only_legacy_backup_is_migrated(self) -> None:
         legacy = self.destination.with_name("EmeraldIsle.previous")

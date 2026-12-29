@@ -25,7 +25,11 @@ animals, or bills is not guaranteed to be safe. Keep a save backup before
 removal; if the colony fails to load or loses content, restore the mod package
 and that backup.
 
-Support is best-effort for RimWorld 1.6 Core and the supported DLC listed in
+From v1.0.2, the same package supports RimWorld 1.6 and 1.7. Earlier
+releases target 1.6. When changing game versions, check the rest of your mod
+list and keep the original save for rollback with its matching game version.
+
+Support is best-effort for RimWorld 1.6 or 1.7 Core and the supported DLC listed in
 [the platform policy](docs/engineering/supported-platforms.md). Third-party
 mod combinations are not certified. If a mod such as Common Sense replaces
 the native social-relaxation tick, the hearth keeps that mod's behavior for

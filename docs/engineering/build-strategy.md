@@ -54,6 +54,20 @@ Steam package and a subscriber cache to that ZIP. CI runs the cumulative runtime
 contract validator so a feature branch cannot silently drop previously released
 balance values or definitions.
 
+## Shared 1.6 and 1.7 package
+
+Starting with v1.0.2, use one root package and the same assembly on both
+versions. Build against the pinned 1.6 references below even when Steam has
+updated to 1.7. Keep a licensed 1.6 copy outside Steam’s update path. The
+1.7 Waylith runtime loads the shared assembly. Its own game binary is not
+a substitute for the compile references.
+
+Test the same archive in separate profiles on 1.6.4871 and 1.7.5041.
+Use the [hearth and save probes](../../tools/tests/rimworld/README.md)
+with Core and check all supported DLC and Common Sense separately. Include
+a copied 1.6 colony on 1.7 and recheck the encounter label, interrupted
+work and saved outcome. CI compilation alone cannot establish 1.7 support.
+
 ## Hearth Social Prototype Assembly
 
 [ADR 0007](../adr/0007-first-gameplay-assembly-for-hearth-social-relaxation.md)
