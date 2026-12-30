@@ -4,8 +4,9 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 
-- Support RimWorld 1.6 and 1.7 in the same package.
+## [1.0.2]
 
+- Support RimWorld 1.6 and 1.7 in the same package.
 - Keep oat brewing assigned to cooks while haulers handle hearth burn bills.
 - Correct mixed-stack rounding for single and bulk smoked meat.
 - Allow hearth recreation at another seat when a stool occupies the cooking spot.
